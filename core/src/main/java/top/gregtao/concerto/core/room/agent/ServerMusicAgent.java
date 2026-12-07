@@ -258,15 +258,14 @@ public class ServerMusicAgent {
 
         ConcertoRunner.run(() -> {
             try {
-                if (!(taskMusic instanceof DynamicPath dynamicPath)) {
-                    if (!Objects.equals(this.room.serverState.get().currentIndex, currentUUID)) return;
-                    this.broadcast("concerto.agent.play.failed", taskMusic.getMeta().title(), taskMusic.getMeta().author());
-                    this.playNextMusic();
-                    return;
-                }
-
-                SharedMusic resolvedShared;
+                JsonObject mediaJson;
                 if (ServerConfig.INSTANCE.options.musicAgentUseShared) {
+                    if (!(taskMusic instanceof DynamicPath dynamicPath)) {
+                        if (!Objects.equals(this.room.serverState.get().currentIndex, currentUUID)) return;
+                        this.broadcast("concerto.agent.play.failed", taskMusic.getMeta().title(), taskMusic.getMeta().author());
+                        this.playNextMusic();
+                        return;
+                    }
                     DynamicPath.ResolvedPath resolvedPath = dynamicPath.resolvePath();
                     String path = resolvedPath.path();
                     if (!Objects.equals(this.room.serverState.get().currentIndex, currentUUID)) return;
@@ -278,14 +277,21 @@ public class ServerMusicAgent {
                     if (resolvedPath.trial()) {
                         this.broadcast("concerto.player.trial");
                     }
-                    resolvedShared = new SharedMusic(path, taskMusic.getMeta(), dynamicPath.getLastLyrics(), dynamicPath.getLastSubLyrics());
+                    mediaJson = MusicJsonParsers.to(new SharedMusic(path, taskMusic.getMeta(),
+                            dynamicPath.getLastLyrics(), dynamicPath.getLastSubLyrics()));
                 } else {
-                    resolvedShared = (SharedMusic) taskMusic;
+                    // Each client resolves the original track with its own account
+                    mediaJson = MusicJsonParsers.to(taskMusic);
                 }
 
                 if (!Objects.equals(this.room.serverState.get().currentIndex, currentUUID)) return;
+                if (mediaJson == null) {
+                    this.broadcast("concerto.agent.play.failed", taskMusic.getMeta().title(), taskMusic.getMeta().author());
+                    this.playNextMusic();
+                    return;
+                }
 
-                String media = MusicJsonParsers.to(resolvedShared).toString();
+                String media = mediaJson.toString();
                 this.currentMusicStartedAtNanos = System.nanoTime();
                 this.updateState(s -> {
                     s.resolvedMedia = media;

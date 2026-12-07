@@ -77,6 +77,11 @@ public class MusicPlayer implements EngineListener {
     // format change) can't silently switch backends; the option label promises
     // "takes effect next track"
     private volatile ClientConfig.PlaybackBackend sessionBackend = null;
+    // Set once JavaSound reports that no mixer supports output lines at all
+    // (Android/FCL ships without jsound): later tracks go straight to OpenAL
+    // instead of failing over per track, which also lets the open OpenAL
+    // device be reused across tracks
+    private volatile boolean javaSoundUnsupported = false;
     private volatile float effectiveGain = 1f;
 
     public final AudioSpectrum audioSpectrum = new AudioSpectrum();
@@ -229,7 +234,7 @@ public class MusicPlayer implements EngineListener {
             this.initMusicStatus();
             this.updateDisplayTexts();
             this.updateDisplayTexts(session.getStartMillis());
-            this.sessionBackend = configuredBackend();
+            this.sessionBackend = this.javaSoundUnsupported ? ClientConfig.PlaybackBackend.OPENAL : configuredBackend();
             this.engine.load(session);
             // Re-check the synced pause state after posting the load: it covers
             // both a local force-pause and a room whose state is paused, and a
@@ -273,7 +278,10 @@ public class MusicPlayer implements EngineListener {
     private void handlePlaybackFailure(Music music, Exception e) {
         this.resetInfo();
         Concerto.getLogger().error("Internal player error: " + e);
-        Concerto.getCoreBridge().sendTranslatableToClientPlayer("concerto.player.error", false, e.getMessage());
+        // An output device failure is not a format problem: don't blame the file
+        String key = e instanceof javax.sound.sampled.LineUnavailableException
+                ? "concerto.player.output_unavailable" : "concerto.player.error";
+        Concerto.getCoreBridge().sendTranslatableToClientPlayer(key, false, e.getMessage());
     }
 
     /**
@@ -518,6 +526,7 @@ public class MusicPlayer implements EngineListener {
         Concerto.getLogger().warn(
                 "JavaSound could not open an audio line ({}); retrying this track with the OpenAL backend", failure.toString());
         this.sessionBackend = ClientConfig.PlaybackBackend.OPENAL;
+        if (hasNoMixerFailure(failure)) this.javaSoundUnsupported = true;
         return new OpenALSink();
     }
 
@@ -527,6 +536,14 @@ public class MusicPlayer implements EngineListener {
      * throws when no installed mixer supports the line at all (the headless /
      * Android case).
      */
+    private static boolean hasNoMixerFailure(Throwable failure) {
+        for (Throwable t = failure; t != null; t = t.getCause()) {
+            if (t instanceof IllegalArgumentException) return true;
+            if (t == t.getCause()) break;
+        }
+        return false;
+    }
+
     private static boolean isNoLineFailure(Throwable failure) {
         for (Throwable t = failure; t != null; t = t.getCause()) {
             if (t instanceof LineUnavailableException || t instanceof IllegalArgumentException) return true;

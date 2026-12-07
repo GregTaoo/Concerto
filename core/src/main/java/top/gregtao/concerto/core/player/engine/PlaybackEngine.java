@@ -80,6 +80,8 @@ public class PlaybackEngine implements Closeable {
     });
     private final Thread engineThread;
     private final byte[] pumpBuffer = new byte[PUMP_CHUNK];
+    /** The sink was kept from the previous track and not yet announced for this one. */
+    private boolean sinkCarriedOver = false;
     private final LoudnessNormalizer loudnessNormalizer = new LoudnessNormalizer();
 
     // ---- Engine-thread-only state ----
@@ -241,7 +243,16 @@ public class PlaybackEngine implements Closeable {
     }
 
     private void handleLoad(PlaybackSession newSession) {
+        // Keep the open output across tracks: reopening a device per track is
+        // slow and some backends (Android OpenAL) eventually refuse to reopen
+        AudioSink reusable = this.detachReusableSink();
+        AudioFormat reusableFormat = this.sinkFormat;
         this.closeSession();
+        if (reusable != null) {
+            this.sink = reusable;
+            this.sinkFormat = reusableFormat;
+            this.sinkCarriedOver = true;
+        }
         this.session = newSession;
         this.sessionView = newSession;
         this.clockBaseMillis = 0;
@@ -550,6 +561,12 @@ public class PlaybackEngine implements Closeable {
             this.sinkFormat = format;
             this.sink.setGain(this.gain);
             if (this.paused) this.sink.pause();
+            this.sinkCarriedOver = false;
+            this.listener.onAudioOutputOpened(this.session, this.sink, format);
+        } else if (this.sinkCarriedOver) {
+            this.sinkCarriedOver = false;
+            this.sink.setGain(this.gain);
+            if (this.paused) this.sink.pause();
             this.listener.onAudioOutputOpened(this.session, this.sink, format);
         }
         return true;
@@ -623,6 +640,21 @@ public class PlaybackEngine implements Closeable {
         this.publicState = state;
     }
 
+    /**
+     * Takes the current sink out of the session if it can serve the next one
+     * (still open and of the backend the factory currently selects).
+     */
+    private AudioSink detachReusableSink() {
+        AudioSink current = this.sink;
+        if (current == null || !current.isOpen() || this.sinkFormat == null) return null;
+        AudioSink candidate = this.sinkFactory.get();
+        if (candidate == null || candidate.getClass() != current.getClass()) return null;
+        current.flush();
+        current.resume();
+        this.sink = null;
+        return current;
+    }
+
     private void closeDecoded() {
         if (this.decoded != null) {
             this.decoded.close();
@@ -655,6 +687,7 @@ public class PlaybackEngine implements Closeable {
             this.sink = null;
             this.sinkFormat = null;
         }
+        this.sinkCarriedOver = false;
         this.paused = false;
         this.buffering = false;
         this.trackEnded = false;

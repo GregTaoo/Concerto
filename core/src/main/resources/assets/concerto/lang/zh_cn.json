@@ -41,6 +41,7 @@
   "concerto.player.unable": "无法播放音乐: %s, 作者: %s, 来源: %s。自动跳过中...",
   "concerto.player.skip_aborted": "连续多首歌曲无法播放，已停止自动跳过",
   "concerto.player.error": "播放器内部发生错误 (可能由未支持的格式导致的): %s",
+  "concerto.player.output_unavailable": "无法打开音频输出设备, 请检查系统音频输出或在设置中切换播放后端: %s",
   "concerto.download.started": "开始下载 %s 首歌曲到 Concerto/Downloads 文件夹...",
   "concerto.download.done": "下载完成：成功 %s 首，失败 %s 首",
   "concerto.playlist.netease_cloud.add": "添加了网易云的歌单，ID为 %s。若未成功添加歌单，请检查登录状态！",

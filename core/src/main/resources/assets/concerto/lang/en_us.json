@@ -40,6 +40,7 @@
   "concerto.player.unable": "Unable to load music: %s, author: %s, from: %s. Skipping...",
   "concerto.player.skip_aborted": "Several consecutive tracks failed to play; auto-skip stopped",
   "concerto.player.error": "Error occurs in the music player (May caused by unsupported audio formats): %s",
+  "concerto.player.output_unavailable": "Cannot open the audio output device; check your audio output or switch the playback backend in options: %s",
   "concerto.download.started": "Downloading %s track(s) to Concerto/Downloads...",
   "concerto.download.done": "Download finished: %s succeeded, %s failed",
   "concerto.playlist.netease_cloud.add": "A Netease Cloud Music playlist is added by id %s. Please login if no musics are successfully added",

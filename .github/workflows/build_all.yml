@@ -193,6 +193,19 @@ jobs:
            echo "paper_file=$FILE" >> $GITHUB_OUTPUT
            echo "paper_mc=$MC_VER" >> $GITHUB_OUTPUT
            echo "paper_gv=$GV_ARRAY" >> $GITHUB_OUTPUT
+           # The Bukkit endpoint has its own version IDs; without one CurseForge
+           # tags the file with the newest Bukkit version.
+           BUKKIT_API=https://dev.bukkit.org/api/game
+           curl -fsS -H "X-Api-Token: $CURSEFORGE_API_TOKEN" -o "$RUNNER_TEMP/bukkit-types.json" "$BUKKIT_API/version-types"
+           curl -fsS -H "X-Api-Token: $CURSEFORGE_API_TOKEN" -o "$RUNNER_TEMP/bukkit-versions.json" "$BUKKIT_API/versions"
+           CF_BUKKIT_VERSION=$(jq -n -r --arg v "$MC_VER" --slurpfile types "$RUNNER_TEMP/bukkit-types.json" --slurpfile versions "$RUNNER_TEMP/bukkit-versions.json" '
+             [$types[0][] | select(.slug == "bukkit") | .id] as $ids
+             | [$versions[0][] | select(.name == $v and (.gameVersionTypeID as $t | $ids | index($t)))] | .[0].id // empty')
+           if [ -z "$CF_BUKKIT_VERSION" ]; then
+            echo "Unsupported CurseForge Bukkit version: $MC_VER" >&2; exit 1
+           fi
+           echo "Resolved CurseForge Bukkit $MC_VER to version ID $CF_BUKKIT_VERSION"
+           echo "paper_cf_mc=$CF_BUKKIT_VERSION" >> $GITHUB_OUTPUT
            echo "paper_name=paper-${SHORTER_VERSION}-mc${MC_VER}" >> $GITHUB_OUTPUT
            echo "paper_display=Concerto ${SHORTER_VERSION} for Paper ${MC_VER}" >> $GITHUB_OUTPUT
           fi
@@ -337,6 +350,7 @@ jobs:
           changelog: ${{ github.event.release.body }}
           changelog_type: markdown
           release_type: release
+          game_versions: ${{ steps.build-run.outputs.paper_cf_mc }}
 
       # --- 总结报告 ---
       - name: Summary

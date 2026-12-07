@@ -135,7 +135,7 @@ public class MusicRoom {
 
     private static String sanitizeRoomName(String requested, String owner) {
         String name = requested == null ? "" : requested.trim();
-        if (name.isEmpty()) name = owner;
+        if (name.isEmpty()) name = owner + "'s Room";
         if (name.length() > MAX_ROOM_NAME_LENGTH) name = name.substring(0, MAX_ROOM_NAME_LENGTH);
         return name;
     }
@@ -250,7 +250,7 @@ public class MusicRoom {
                         bridge.sendMessage(sender, "concerto.room.permission_denied");
                         break;
                     }
-                    // payload = requested room name (may be empty -> owner's name)
+                    // payload = requested room name (may be empty -> "<owner>'s Room")
                     MusicRoom room = new MusicRoom(sender, payload, bridge);
                     ROOMS.put(room.uuid, room);
                     bridge.sendRoomCommand(sender, Command.JOIN, room.uuid.toString());

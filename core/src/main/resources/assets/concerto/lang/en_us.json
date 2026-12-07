@@ -225,6 +225,7 @@
   "concerto.room.members": "Owner: %s; Members: %s.",
   "concerto.room.join.denied": "This music room does not allow joining",
   "concerto.room.name_hint": "Room name (optional)",
+  "concerto.room.rename": "Rename Music Room",
   "concerto.room.list.entry": "%s | Owner: %s | %s member(s)",
   "concerto.room.list.locked": "[Locked]",
   "concerto.room.list.empty": "No visible music rooms right now",

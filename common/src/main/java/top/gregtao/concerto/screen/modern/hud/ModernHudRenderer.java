@@ -15,8 +15,10 @@ import top.gregtao.concerto.core.player.MusicPlayerHandler;
 import top.gregtao.concerto.core.room.MusicRoom;
 import top.gregtao.concerto.screen.InGameHudRenderer;
 import top.gregtao.concerto.screen.modern.compat.UiGraphics;
+import top.gregtao.concerto.screen.modern.ui.UiIcons;
 import top.gregtao.concerto.screen.modern.ui.UiRect;
 import top.gregtao.concerto.screen.modern.ui.UiTheme;
+import top.gregtao.concerto.screen.widget.URLImageWidget;
 
 import java.util.Locale;
 
@@ -30,7 +32,7 @@ import java.util.Locale;
  */
 public final class ModernHudRenderer {
 
-    public static final int COMPACT_WIDTH = 138;
+    public static final int COMPACT_WIDTH = 156;
     public static final int COMPACT_HEIGHT = 26;
     public static final int FANCY_WIDTH = 180;
     public static final int FANCY_HEIGHT = 38;
@@ -39,6 +41,9 @@ public final class ModernHudRenderer {
     private static final int MINI_SPECTRUM_BANDS = 14;
     private static final float[] MINI_BARS = new float[MINI_SPECTRUM_BANDS];
     private static final float[] MINI_PEAKS = new float[MINI_SPECTRUM_BANDS];
+
+    private static URLImageWidget squareCover = null;
+    private static String squareCoverUrl = "";
 
     private static float coverRotation = 0f;
     private static long lastFrameNanos = 0L;
@@ -266,16 +271,23 @@ public final class ModernHudRenderer {
         double prog = hasRealTrack ? MusicPlayer.INSTANCE.progressPercentage : 0.37;
 
         if (!fancy) {
-            // COMPACT STYLE: ultra-clean, no cover, no timestamp, full space for title + artist + 2px progress line
+            // COMPACT STYLE: flush square cover filling the left square + scrolling title & artist + 2px progress line
             ui.fillSurface(card, bgCol, UiTheme.HAIRLINE);
-            int padX = 6;
-            int textW = Math.max(36, card.w() - padX * 2);
+
+            int textX = card.x() + 6;
+            if (opt.displayCoverImg || previewMode) {
+                int coverSz = card.h() - 3; // 23px flush square above the 2px bottom progress line
+                UiRect coverRect = new UiRect(card.x() + 1, card.y() + 1, coverSz, coverSz);
+                renderFlushSquareCover(ui, coverRect, meta, hasRealTrack, mouseX, mouseY, delta);
+                textX = coverRect.right() + 6;
+            }
+            int textW = Math.max(36, card.right() - textX - 5);
 
             if (opt.displayMusicDetails || previewMode) {
-                drawMarquee(ui, TITLE_MARQUEE, title, card.x() + padX, card.y() + 3, textW,
+                drawMarquee(ui, TITLE_MARQUEE, title, textX, card.y() + 3, textW,
                         UiTheme.TEXT_PRIMARY, opt.textShadow, dtSec, opt.scrollingTextSpeed);
                 if (!sub.isEmpty()) {
-                    drawMarquee(ui, SUB_MARQUEE, sub, card.x() + padX, card.y() + 13, textW,
+                    drawMarquee(ui, SUB_MARQUEE, sub, textX, card.y() + 13, textW,
                             UiTheme.TEXT_SECONDARY, false, dtSec, opt.scrollingTextSpeed);
                 }
             }
@@ -356,6 +368,31 @@ public final class ModernHudRenderer {
         // Flush 1px bottom hairline
         ui.fill(card.x(), card.bottom() - 1, card.right(), card.bottom(), UiTheme.HAIRLINE);
         return card;
+    }
+
+    private static void renderFlushSquareCover(UiGraphics ui, UiRect coverRect, MusicMetaData meta, boolean hasRealTrack,
+                                               int mouseX, int mouseY, float delta) {
+        String url = (hasRealTrack && meta != null && meta.headPictureUrl() != null) ? meta.headPictureUrl() : "";
+        if (!url.equals(squareCoverUrl)) {
+            squareCoverUrl = url;
+            if (squareCover != null) {
+                squareCover.close();
+                squareCover = null;
+            }
+            if (!url.isEmpty()) {
+                squareCover = new URLImageWidget(coverRect.w(), coverRect.h(), coverRect.x(), coverRect.y(), url, false);
+                squareCover.loadImage(true, false);
+            }
+        }
+        ui.fill(coverRect, UiTheme.SURFACE_SUBTLE);
+        if (hasRealTrack && squareCover != null) {
+            squareCover.setX(coverRect.x());
+            squareCover.setY(coverRect.y());
+            squareCover.setSize(coverRect.w(), coverRect.h());
+            squareCover.render(ui.raw(), mouseX, mouseY, delta);
+        } else {
+            UiIcons.drawNote(ui, coverRect.centerX(), coverRect.centerY(), 1, UiTheme.TEXT_MUTED);
+        }
     }
 
     private static void drawMarquee(UiGraphics ui, MarqueeState state, String text, int x, int y, int maxW,

@@ -136,4 +136,13 @@ public final class UiIcons {
         ui.fill(cx - 2, cy, cx, cy + 2, color);
         ui.fill(cx - 3, cy + 2, cx + 3, cy + 3, color);
     }
+
+    /** Symmetric 8x8 pixel trash can icon: [cx-4..cx+4) x [cy-4..cy+4). */
+    public static void drawTrash(UiGraphics ui, int cx, int cy, int color) {
+        ui.fill(cx - 1, cy - 4, cx + 1, cy - 3, color); // handle
+        ui.fill(cx - 4, cy - 3, cx + 4, cy - 2, color); // lid
+        ui.fill(cx - 3, cy - 2, cx - 2, cy + 4, color); // left wall
+        ui.fill(cx + 2, cy - 2, cx + 3, cy + 4, color); // right wall
+        ui.fill(cx - 3, cy + 3, cx + 3, cy + 4, color); // bottom
+    }
 }

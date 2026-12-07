@@ -10,6 +10,7 @@ import top.gregtao.concerto.screen.widget.MainPlaylistWidget;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Host contract exposed by ConcertoWorkspaceScreen to its child panes and modals.
@@ -33,6 +34,8 @@ public interface WorkspaceHost {
     void openLoginModal(ConcertoWorkspaceScreen.OnlineSource source, Runnable onSuccess);
 
     void openConfirmModal(String title, String message, Runnable onConfirm);
+
+    void openTextInputModal(String titleKey, String hintKey, int maxLength, String initialValue, Consumer<String> onSave);
 
     void closeModal();
 

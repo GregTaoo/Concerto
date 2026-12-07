@@ -226,6 +226,7 @@
   "concerto.room.members": "所有者: %s; 成员: %s.",
   "concerto.room.join.denied": "该音乐室不允许加入",
   "concerto.room.name_hint": "房间名称 (可选)",
+  "concerto.room.rename": "重命名音乐室",
   "concerto.room.list.entry": "%s | 房主: %s | %s 人",
   "concerto.room.list.locked": "[不可加入]",
   "concerto.room.list.empty": "当前没有可见的音乐室",

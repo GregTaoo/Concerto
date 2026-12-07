@@ -222,10 +222,6 @@ public class RoomsPane implements WorkspacePane {
             boolean isOwner = !agent && perm >= 3;
 
             int y = body.y();
-            String headerText = agent ? Component.translatable("concerto.agent").getString()
-                    : (room != null ? room.roomName : Component.translatable("concerto.room").getString());
-            ui.drawText(headerText, body.x(), ui.textCenterY(new UiRect(0, y, 0, UiTheme.CONTROL_HEIGHT)), UiTheme.TEXT_PRIMARY, true);
-
             String quitLbl = Component.translatable(isOwner ? "concerto.room.dissolve" : "concerto.screen.quit").getString();
             int quitW = Math.max(52, ui.fontWidth(quitLbl) + 14);
             UiRect quitBtn = new UiRect(body.right() - quitW, y, quitW, UiTheme.CONTROL_HEIGHT);
@@ -236,6 +232,7 @@ public class RoomsPane implements WorkspacePane {
                 else MusicRoomManager.clientQuit();
             }));
 
+            int rightBound = quitBtn.x() - 4;
             if (canEdit) {
                 String joinLbl = Component.translatable("concerto.room.joinable").getString();
                 int jw = Math.max(50, ui.fontWidth(joinLbl) + 14);
@@ -248,6 +245,30 @@ public class RoomsPane implements WorkspacePane {
                 UiRect visToggle = new UiRect(joinToggle.x() - vw - 4, y, vw, UiTheme.CONTROL_HEIGHT);
                 ui.drawButton(visToggle, visLbl, visToggle.contains(mouseX, mouseY), room.visible, true);
                 this.clicks.add(Pair.of(visToggle, () -> MusicRoom.clientSetRoomInfo(null, !room.visible, room.joinable)));
+
+                rightBound = visToggle.x() - 6;
+            }
+
+            String headerText = agent ? Component.translatable("concerto.agent").getString()
+                    : (room != null ? room.roomName : Component.translatable("concerto.room").getString());
+            int maxHeaderW = Math.max(30, rightBound - body.x() - (canEdit ? 24 : 0));
+            ui.drawEllipsizedText(headerText, body.x(), ui.textCenterY(new UiRect(0, y, 0, UiTheme.CONTROL_HEIGHT)),
+                    maxHeaderW, UiTheme.TEXT_PRIMARY, true);
+            if (canEdit) {
+                int editX = Math.min(body.x() + ui.fontWidth(headerText) + 6, rightBound - 20);
+                UiRect editBtn = new UiRect(editX, y, 20, UiTheme.CONTROL_HEIGHT);
+                boolean editHov = editBtn.contains(mouseX, mouseY);
+                ui.fillSurface(editBtn, editHov ? UiTheme.BTN_HOVER : UiTheme.BTN_BG,
+                        editHov ? UiTheme.BORDER_FOCUS : UiTheme.BORDER);
+                UiIcons.drawEdit(ui, editBtn.centerX(), editBtn.centerY(),
+                        editHov ? UiTheme.TEXT_PRIMARY : UiTheme.TEXT_SECONDARY);
+                this.clicks.add(Pair.of(editBtn, () -> this.host.openTextInputModal(
+                        "concerto.room.rename",
+                        "concerto.room.name_hint",
+                        MusicRoom.MAX_ROOM_NAME_LENGTH,
+                        room.roomName,
+                        newName -> MusicRoom.clientSetRoomInfo(newName, room.visible, room.joinable)
+                )));
             }
 
             List<Pair<String, Integer>> members = new ArrayList<>();

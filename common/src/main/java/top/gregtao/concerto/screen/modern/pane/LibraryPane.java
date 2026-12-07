@@ -485,7 +485,7 @@ public class LibraryPane implements WorkspacePane {
                     if (canDeleteLocal) {
                         Playlist localPl = (Playlist) item;
                         this.rowIcon(ui, new UiRect(rightBase + 60, ay, 18, 18), mouseX, mouseY, UiTheme.ACCENT_RED,
-                                (g, cx, cy, col) -> UiIcons.drawClose(g, cx, cy, col), () -> {
+                                (g, cx, cy, col) -> UiIcons.drawTrash(g, cx, cy, col), () -> {
                                     String plName = localPl.getMeta() != null ? localPl.getMeta().title() : "";
                                     this.host.openConfirmModal(
                                             Component.translatable("concerto.modern.local_playlist.delete_title").getString(),

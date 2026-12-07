@@ -17,12 +17,15 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Minimal, Minecraft-natural modal for renaming a track.
+ * Minimal, Minecraft-natural modal for single-line text input (e.g. renaming tracks or rooms).
  */
-public class RenameTrackModal implements WorkspacePane {
+public class TextInputModal implements WorkspacePane {
 
     private final WorkspaceHost host;
-    private final String initialTitle;
+    private final String titleKey;
+    private final String hintKey;
+    private final int maxLength;
+    private final String initialValue;
     private final Consumer<String> onSave;
     private final List<Pair<UiRect, Runnable>> clicks = new ArrayList<>();
 
@@ -30,18 +33,22 @@ public class RenameTrackModal implements WorkspacePane {
     private UiRect modalRect = new UiRect(0, 0, 0, 0);
     private UiRect inputRect = new UiRect(0, 0, 0, 0);
 
-    public RenameTrackModal(WorkspaceHost host, String initialTitle, Consumer<String> onSave) {
+    public TextInputModal(WorkspaceHost host, String titleKey, String hintKey, int maxLength,
+                          String initialValue, Consumer<String> onSave) {
         this.host = host;
-        this.initialTitle = initialTitle != null ? initialTitle : "";
+        this.titleKey = titleKey;
+        this.hintKey = hintKey;
+        this.maxLength = maxLength;
+        this.initialValue = initialValue != null ? initialValue : "";
         this.onSave = onSave;
     }
 
     @Override
     public void onActivate(WorkspaceHost host) {
         this.inputBox = new EditBox(Minecraft.getInstance().font, 0, 0, 220, 12,
-                Component.translatable("concerto.screen.edit_music_title.hint"));
-        this.inputBox.setMaxLength(1024);
-        this.inputBox.setValue(this.initialTitle);
+                Component.translatable(this.hintKey));
+        this.inputBox.setMaxLength(this.maxLength);
+        this.inputBox.setValue(this.initialValue);
         host.registerEditBox(this.inputBox);
         host.focusEditBox(this.inputBox);
     }
@@ -73,11 +80,11 @@ public class RenameTrackModal implements WorkspacePane {
         ui.fillSurface(this.modalRect, UiTheme.SURFACE_MODAL, UiTheme.BORDER_HOVER);
 
         UiRect inner = this.modalRect.inset(UiTheme.SPACE_MD);
-        ui.drawText(Component.translatable("concerto.screen.edit_music_title"), inner.x(), inner.y(), UiTheme.TEXT_PRIMARY, true);
+        ui.drawText(Component.translatable(this.titleKey), inner.x(), inner.y(), UiTheme.TEXT_PRIMARY, true);
 
         UiRect inputRect = new UiRect(inner.x(), inner.y() + 18, inner.w(), UiTheme.CONTROL_HEIGHT);
         this.inputRect = inputRect;
-        ui.drawInputBox(inputRect, this.inputBox, Component.translatable("concerto.screen.edit_music_title.hint").getString());
+        ui.drawInputBox(inputRect, this.inputBox, Component.translatable(this.hintKey).getString());
 
         int btnY = inner.bottom() - UiTheme.CONTROL_HEIGHT;
         int btnW = (inner.w() - 6) / 2;

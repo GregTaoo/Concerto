@@ -223,7 +223,7 @@ public class QueuePane implements WorkspacePane {
                     ax += 20;
                     if (canEdit) {
                         this.rowIcon(ui, new UiRect(ax, ay, 18, 18), mouseX, mouseY, UiTheme.ACCENT_RED,
-                                (g, cx, cy, col) -> UiIcons.drawClose(g, cx, cy, col),
+                                (g, cx, cy, col) -> UiIcons.drawTrash(g, cx, cy, col),
                                 () -> MusicPlayerHandler.INSTANCE.removeAsync(id, () -> {}));
                     }
                 } else {

@@ -25,7 +25,7 @@ import top.gregtao.concerto.screen.modern.compat.UiGraphics;
 import top.gregtao.concerto.screen.modern.compat.UiScreen;
 import top.gregtao.concerto.screen.modern.modal.ConfirmActionModal;
 import top.gregtao.concerto.screen.modern.modal.LoginModal;
-import top.gregtao.concerto.screen.modern.modal.RenameTrackModal;
+import top.gregtao.concerto.screen.modern.modal.TextInputModal;
 import top.gregtao.concerto.screen.modern.modal.ShareTrackModal;
 import top.gregtao.concerto.screen.modern.modal.TrackInfoModal;
 import top.gregtao.concerto.screen.modern.pane.*;
@@ -247,7 +247,13 @@ public class ConcertoWorkspaceScreen extends UiScreen implements WorkspaceHost {
     @Override
     public void openRenameTrack(UUID uuid, Music music) {
         if (uuid == null || music == null) return;
-        this.openModal(new RenameTrackModal(this, music.getMeta().title(), title -> {
+        this.openModal(new TextInputModal(
+                this,
+                "concerto.screen.edit_music_title",
+                "concerto.screen.edit_music_title.hint",
+                1024,
+                music.getMeta().title(),
+                title -> {
             if (MusicPlayerHandler.INSTANCE.renameMusic(uuid, title)) {
                 this.showToast(Component.translatable("concerto.modern.toast.renamed", title).getString());
             }
@@ -272,6 +278,12 @@ public class ConcertoWorkspaceScreen extends UiScreen implements WorkspaceHost {
     @Override
     public void openConfirmModal(String title, String message, Runnable onConfirm) {
         this.openModal(new ConfirmActionModal(this, title, message, onConfirm));
+    }
+
+    @Override
+    public void openTextInputModal(String titleKey, String hintKey, int maxLength, String initialValue,
+                                   java.util.function.Consumer<String> onSave) {
+        this.openModal(new TextInputModal(this, titleKey, hintKey, maxLength, initialValue, onSave));
     }
 
     private void openModal(WorkspacePane modal) {

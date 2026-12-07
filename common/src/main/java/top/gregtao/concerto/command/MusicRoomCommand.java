@@ -64,6 +64,14 @@ public class MusicRoomCommand {
                                     MusicRoomManager.clientSetOp(StringArgumentType.getString(context, "player"));
                                     return 0;
                                 })
+                        )).then(LiteralArgumentBuilder.<S>literal("rename").then(
+                                RequiredArgumentBuilder.<S, String>argument("name", StringArgumentType.greedyString()).executes(context -> {
+                                    MusicRoom.MusicRoomState room = MusicRoom.clientGetRoomState();
+                                    if (room != null && MusicRoom.CLIENT_ROOM != null && MusicRoom.CLIENT_ROOM.permission >= 2) {
+                                        MusicRoom.clientSetRoomInfo(StringArgumentType.getString(context, "name"), room.visible, room.joinable);
+                                    }
+                                    return 0;
+                                })
                         )).then(
                                 LiteralArgumentBuilder.<S>literal("agent").then(
                                         LiteralArgumentBuilder.<S>literal("join").executes(context -> {

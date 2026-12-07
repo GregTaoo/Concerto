@@ -16,6 +16,7 @@ plugins {
 include("core")
 include("common")
 include("paper")
+include("velocity")
 include("fabric")
 include("neoforge")
 

@@ -15,6 +15,7 @@ import top.gregtao.concerto.core.config.PresetPlaylistsConfig;
 import top.gregtao.concerto.core.room.MusicRoom;
 import top.gregtao.concerto.screen.kugou.KuGouMusicUserScreen;
 import top.gregtao.concerto.screen.netease.NeteaseCloudUserScreen;
+import top.gregtao.concerto.screen.modern.ConcertoWorkspaceScreen;
 import top.gregtao.concerto.screen.qq.QQMusicUserScreen;
 
 public class ConcertoIndexScreen extends ConcertoScreen {
@@ -35,6 +36,12 @@ public class ConcertoIndexScreen extends ConcertoScreen {
     @Override
     protected void init() {
         super.init();
+        if (ConcertoWorkspaceScreen.shouldPromptModernUi() && this.minecraft != null) {
+            Screen classicSelf = this;
+            Screen parentScreen = this.getParent();
+            this.minecraft.execute(() -> ConcertoWorkspaceScreen.openLegacyWithPrompt(
+                    classicSelf, ConcertoWorkspaceScreen.WorkspaceTab.QUEUE, parentScreen));
+        }
         this.contentWidth = Math.min(460, this.standardContentWidth());
         this.contentX = (this.width - this.contentWidth) / 2;
         int buttonWidth = (this.contentWidth - COLUMN_GAP) / 2;

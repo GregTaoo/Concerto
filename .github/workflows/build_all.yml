@@ -109,13 +109,24 @@ jobs:
           # 提取共用的短版本号 (如 1.0.0)
           FIRST_FILE="${ARTIFACT_ARRAY[0]}"
           FIRST_FNAME=$(basename "$FIRST_FILE")
-          SHORTER_VERSION=$(echo "$FIRST_FNAME" | sed -E 's/^[Cc]oncerto-mc[0-9\.]+-[a-zA-Z]+-//; s/\.jar//')
+          SHORTER_VERSION=$(echo "$FIRST_FNAME" | sed -E 's/^[Cc]oncerto-(mc[0-9\.]+-)?[a-zA-Z]+-//; s/\.jar//')
           echo "shorter_version=${SHORTER_VERSION}" >> $GITHUB_OUTPUT
           
           # 遍历所有文件，根据名字分类到不同的变量中
           for FILE in "${ARTIFACT_ARRAY[@]}"; do
           FNAME=$(basename "$FILE")
           VERSION_NAME="${FNAME%.jar}" # 用作展示的 Release 标题
+
+          # Velocity 插件跨 MC 版本通用，仅从 dev 分支发布一次，不走 MC 版本映射
+          if echo "$FNAME" | grep -iq "velocity"; then
+           if [ "${{ matrix.branch }}" = "dev" ]; then
+            echo "velocity_file=$FILE" >> $GITHUB_OUTPUT
+            echo "velocity_gv=[\"1.20.1\",\"1.20.4\",\"1.20.5\",\"1.20.6\",\"1.21.1\",\"1.21.2\",\"1.21.3\",\"1.21.4\",\"1.21.5\",\"1.21.6\",\"1.21.7\",\"1.21.8\",\"1.21.9\",\"1.21.10\",\"1.21.11\",\"26.1.x\",\"26.2.x\",\"26.3.x\"]" >> $GITHUB_OUTPUT
+            echo "velocity_name=velocity-${SHORTER_VERSION}" >> $GITHUB_OUTPUT
+            echo "velocity_display=Concerto ${SHORTER_VERSION} for Velocity" >> $GITHUB_OUTPUT
+           fi
+           continue
+          fi
           
           # 提取该文件支持的 MC 版本
           if echo "$FNAME" | grep -oP 'mc\K[0-9]+\.[0-9]+(\.[0-9]+)?' >/dev/null 2>&1; then
@@ -219,10 +230,11 @@ jobs:
           FABRIC_FILE: ${{ steps.build-run.outputs.fabric_file }}
           NEOFORGE_FILE: ${{ steps.build-run.outputs.neoforge_file }}
           PAPER_FILE: ${{ steps.build-run.outputs.paper_file }}
+          VELOCITY_FILE: ${{ steps.build-run.outputs.velocity_file }}
         run: |
           set -euo pipefail
           files=()
-          for file in "$FABRIC_FILE" "$NEOFORGE_FILE" "$PAPER_FILE"; do
+          for file in "$FABRIC_FILE" "$NEOFORGE_FILE" "$PAPER_FILE" "$VELOCITY_FILE"; do
             if [ -n "$file" ]; then
               files+=("$file")
             fi
@@ -293,6 +305,27 @@ jobs:
           loaders: '["paper"]'
           game-versions: ${{ steps.build-run.outputs.paper_gv }}
           files: ${{ steps.build-run.outputs.paper_file }}
+
+      # --- 分开上传: Velocity ---
+      - name: Check Velocity on Modrinth
+        id: modrinth-velocity
+        if: steps.build-run.outputs.velocity_file != ''
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: bash .ci/.github/scripts/modrinth-idempotency.sh "${{ steps.build-run.outputs.velocity_file }}" A0VZd1kW "${{ steps.build-run.outputs.velocity_name }}"
+
+      - name: Publish Velocity to Modrinth
+        if: steps.modrinth-velocity.outputs.should_upload == 'true'
+        uses: cloudnode-pro/modrinth-publish@v2
+        with:
+          token: ${{ secrets.MODRINTH_TOKEN }}
+          project: A0VZd1kW
+          name: ${{ steps.build-run.outputs.velocity_display }}
+          version: ${{ steps.build-run.outputs.velocity_name }}
+          changelog: ${{ github.event.release.body }}
+          loaders: '["velocity"]'
+          game-versions: ${{ steps.build-run.outputs.velocity_gv }}
+          files: ${{ steps.build-run.outputs.velocity_file }}
 
       - name: Check Fabric on CurseForge
         id: curseforge-fabric
@@ -366,4 +399,7 @@ jobs:
           fi
           if [ -n "${{ steps.build-run.outputs.paper_file }}" ]; then
             echo "- **Paper**: Processed ${{ steps.build-run.outputs.paper_display }} (${{ steps.build-run.outputs.paper_name }}; published or already present)" >> $GITHUB_STEP_SUMMARY
+          fi
+          if [ -n "${{ steps.build-run.outputs.velocity_file }}" ]; then
+            echo "- **Velocity**: Processed ${{ steps.build-run.outputs.velocity_display }} (${{ steps.build-run.outputs.velocity_name }}; published or already present)" >> $GITHUB_STEP_SUMMARY
           fi

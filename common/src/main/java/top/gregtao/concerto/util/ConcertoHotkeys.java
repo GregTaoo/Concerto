@@ -9,7 +9,7 @@ import top.gregtao.concerto.core.player.MusicPlayer;
 import top.gregtao.concerto.core.player.MusicPlayerHandler;
 import top.gregtao.concerto.screen.ConcertoIndexScreen;
 import top.gregtao.concerto.screen.MusicPlayerScreen;
-import top.gregtao.concerto.screen.preview.ConcertoWorkspaceScreen;
+import top.gregtao.concerto.screen.modern.ConcertoWorkspaceScreen;
 
 public class ConcertoHotkeys {
 
@@ -44,16 +44,24 @@ public class ConcertoHotkeys {
         ));
         bridge.registerEndOfTickListener(client -> {
             if (MAIN_PLAYLIST.consumeClick()) {
-                if (ClientConfig.INSTANCE.options.previewNewUi) {
+                if (ClientConfig.INSTANCE.options.modernUi) {
                     client.setScreen(new ConcertoWorkspaceScreen(ConcertoWorkspaceScreen.WorkspaceTab.NOW_PLAYING, null));
                 } else {
-                    client.setScreen(new MusicPlayerScreen(null));
+                    ConcertoWorkspaceScreen.openLegacyWithPrompt(
+                            new MusicPlayerScreen(null),
+                            ConcertoWorkspaceScreen.WorkspaceTab.NOW_PLAYING,
+                            null
+                    );
                 }
             } else if (INDEX_SCREEN.consumeClick()) {
-                if (ClientConfig.INSTANCE.options.previewNewUi) {
+                if (ClientConfig.INSTANCE.options.modernUi) {
                     client.setScreen(new ConcertoWorkspaceScreen(ConcertoWorkspaceScreen.WorkspaceTab.QUEUE, null));
                 } else {
-                    client.setScreen(new ConcertoIndexScreen(null));
+                    ConcertoWorkspaceScreen.openLegacyWithPrompt(
+                            new ConcertoIndexScreen(null),
+                            ConcertoWorkspaceScreen.WorkspaceTab.QUEUE,
+                            null
+                    );
                 }
             } else if (NEXT_MUSIC.consumeClick()) {
                 MusicPlayerHandler.INSTANCE.playNextAsync(1);

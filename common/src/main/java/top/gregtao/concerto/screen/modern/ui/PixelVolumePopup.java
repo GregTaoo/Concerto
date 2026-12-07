@@ -1,16 +1,15 @@
-package top.gregtao.concerto.screen.preview.ui;
+package top.gregtao.concerto.screen.modern.ui;
 
 import top.gregtao.concerto.ConcertoClient;
 import top.gregtao.concerto.core.config.ClientConfig;
-import top.gregtao.concerto.screen.preview.compat.UiGraphics;
+import top.gregtao.concerto.screen.modern.compat.UiGraphics;
 
 /**
- * 100% pixel-art volume trigger button and upward-floating vertical slider popup.
- * Replaces vanilla VolumeControlWidget in the Preview UI (Vulkan-safe).
+ * Minimal pixel-art volume icon button and upward-floating vertical slider popup.
  */
 public final class PixelVolumePopup {
 
-    private static final int POPUP_W = 26;
+    private static final int POPUP_W = 28;
     private static final int POPUP_H = 92;
 
     private UiRect buttonRect = new UiRect(0, 0, 20, 20);
@@ -35,32 +34,36 @@ public final class PixelVolumePopup {
     }
 
     private UiRect trackRect(UiRect popup) {
-        return new UiRect(popup.centerX() - 2, popup.y() + 16, 4, popup.h() - 24);
+        return new UiRect(popup.centerX() - 2, popup.y() + 18, 4, popup.h() - 26);
     }
 
     public void renderButton(UiGraphics ui, int mouseX, int mouseY) {
         boolean hov = this.buttonRect.contains(mouseX, mouseY);
-        ui.fillPixelButton(this.buttonRect, hov, this.open, true);
+        if (this.open) {
+            ui.fillSurface(this.buttonRect, UiTheme.BTN_ACTIVE, UiTheme.BORDER_FOCUS);
+        } else if (hov) {
+            ui.fill(this.buttonRect, UiTheme.SURFACE_HOVER);
+        }
         double vol = ClientConfig.INSTANCE.options.playerVolume;
-        String icon = vol <= 0.001 ? "×" : "♪";
-        ui.drawCenteredText(icon, this.buttonRect.centerX(), this.buttonRect.centerY() - 4,
-                this.open ? UiTheme.ACCENT_CYAN : (vol <= 0.001 ? UiTheme.ACCENT_ROSE : UiTheme.TEXT_SECONDARY), false);
+        boolean muted = vol <= 0.001;
+        int col = muted ? UiTheme.ACCENT_RED : (this.open || hov ? UiTheme.TEXT_PRIMARY : UiTheme.TEXT_SECONDARY);
+        UiIcons.drawVolume(ui, this.buttonRect.centerX(), this.buttonRect.centerY(), muted, col);
     }
 
     public void renderPopup(UiGraphics ui, int mouseX, int mouseY) {
         if (!this.open) return;
         UiRect popup = this.popupRect();
-        ui.fillPixelPanel(popup, UiTheme.RAIL_BG, UiTheme.BORDER_ACCENT, true);
+        ui.fillSurface(popup, UiTheme.SURFACE_MODAL, UiTheme.BORDER_HOVER);
 
         double vol = Math.max(0.0, Math.min(1.0, ClientConfig.INSTANCE.options.playerVolume));
         String pct = Math.round(vol * 100) + "";
-        ui.drawCenteredText(pct, popup.centerX(), popup.y() + 4, UiTheme.ACCENT_CYAN, false);
+        ui.drawCenteredText(pct, popup.centerX(), popup.y() + 5, UiTheme.TEXT_PRIMARY, false);
 
         UiRect track = this.trackRect(popup);
         ui.fill(track, UiTheme.PROGRESS_BG);
         int fillH = (int) Math.round(track.h() * vol);
         if (fillH > 0) {
-            ui.fill(track.x(), track.bottom() - fillH, track.right(), track.bottom(), UiTheme.ACCENT_CYAN);
+            ui.fill(track.x(), track.bottom() - fillH, track.right(), track.bottom(), UiTheme.TEXT_PRIMARY);
         }
         int knobY = Math.max(track.y(), Math.min(track.bottom() - 3, track.bottom() - fillH - 1));
         ui.fill(track.x() - 3, knobY, track.right() + 3, knobY + 3, UiTheme.TEXT_PRIMARY);

@@ -1,10 +1,10 @@
-package top.gregtao.concerto.screen.preview.ui;
+package top.gregtao.concerto.screen.modern.ui;
 
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import top.gregtao.concerto.core.music.Music;
 import top.gregtao.concerto.core.music.list.Playlist;
-import top.gregtao.concerto.screen.preview.ConcertoWorkspaceScreen;
+import top.gregtao.concerto.screen.modern.ConcertoWorkspaceScreen;
 import top.gregtao.concerto.screen.widget.MainPlaylistWidget;
 
 import java.nio.file.Path;
@@ -24,6 +24,8 @@ public interface WorkspaceHost {
 
     void openTrackInfo(Music music);
 
+    void openShareTrack(Music music);
+
     void openRenameTrack(UUID uuid, Music music);
 
     void openPlaylistPreview(Playlist playlist);
@@ -35,6 +37,8 @@ public interface WorkspaceHost {
     void registerEditBox(EditBox box);
 
     void removeEditBox(EditBox box);
+
+    void focusEditBox(EditBox box);
 
     void exitPreviewToClassic(boolean persistDisable);
 

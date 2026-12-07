@@ -1,4 +1,4 @@
-package top.gregtao.concerto.screen.preview.modal;
+package top.gregtao.concerto.screen.modern.modal;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -15,19 +15,16 @@ import top.gregtao.concerto.core.util.Pair;
 import top.gregtao.concerto.network.ClientMusicNetworkHandler;
 import top.gregtao.concerto.network.MusicDataPacket;
 import top.gregtao.concerto.network.room.ServerMusicAgentManager;
-import top.gregtao.concerto.screen.preview.compat.UiGraphics;
-import top.gregtao.concerto.screen.preview.ui.UiRect;
-import top.gregtao.concerto.screen.preview.ui.UiTheme;
-import top.gregtao.concerto.screen.preview.ui.WorkspaceHost;
-import top.gregtao.concerto.screen.preview.ui.WorkspacePane;
+import top.gregtao.concerto.screen.modern.compat.UiGraphics;
+import top.gregtao.concerto.screen.modern.ui.*;
 import top.gregtao.concerto.screen.widget.URLImageWidget;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Inline modern pixel-art modal displaying track cover, metadata, scrollable lyrics,
- * and quick actions (Play, Add, Like, Share, Copy Link).
+ * Minimal, Minecraft-natural inline modal displaying track cover, metadata,
+ * scrollable lyrics, and quick actions.
  */
 public class TrackInfoModal implements WorkspacePane {
 
@@ -38,7 +35,7 @@ public class TrackInfoModal implements WorkspacePane {
     private final List<Pair<UiRect, Runnable>> clicks = new ArrayList<>();
 
     private volatile boolean loadingLyrics = true;
-    private double scroll = 0;
+    private final UiScrollbar scrollbar = new UiScrollbar();
     private UiRect modalRect = new UiRect(0, 0, 0, 0);
     private UiRect lyricsViewport = new UiRect(0, 0, 0, 0);
 
@@ -80,13 +77,12 @@ public class TrackInfoModal implements WorkspacePane {
     @Override
     public void render(UiGraphics ui, UiRect screenBounds, int mouseX, int mouseY, float delta) {
         this.clicks.clear();
-        // Dimmed backdrop
-        ui.fill(screenBounds, 0xA805080D);
+        ui.fill(screenBounds, UiTheme.MODAL_DIM);
 
         int mw = Math.min(440, screenBounds.w() - 32);
-        int mh = Math.min(270, screenBounds.h() - 32);
+        int mh = Math.min(256, screenBounds.h() - 32);
         this.modalRect = new UiRect(screenBounds.centerX() - mw / 2, screenBounds.centerY() - mh / 2, mw, mh);
-        ui.fillPixelPanel(this.modalRect, UiTheme.RAIL_BG, UiTheme.BORDER_ACCENT, true);
+        ui.fillSurface(this.modalRect, UiTheme.SURFACE_MODAL, UiTheme.BORDER_HOVER);
 
         UiRect inner = this.modalRect.inset(UiTheme.SPACE_MD);
         UiRect[] topSplit = inner.splitTop(22, UiTheme.SPACE_SM);
@@ -97,21 +93,25 @@ public class TrackInfoModal implements WorkspacePane {
 
         MusicMetaData meta = this.music.getMeta();
         String title = meta != null ? meta.title() : "...";
-        ui.drawEllipsizedText(title, header.x(), header.y() + 4, header.w() - 28, UiTheme.ACCENT_CYAN, false);
+        ui.drawEllipsizedText(title, header.x(), ui.textCenterY(header), header.w() - 26, UiTheme.TEXT_PRIMARY, true);
 
-        UiRect closeBtn = new UiRect(header.right() - 20, header.y(), 20, 18);
-        this.btn(ui, closeBtn, "✕", mouseX, mouseY, false, true, this.host::closeModal);
-        ui.fill(header.x(), header.bottom() - 1, header.right(), header.bottom(), UiTheme.DIVIDER);
+        UiRect closeBtn = new UiRect(header.right() - 20, header.centerY() - 10, 20, 20);
+        boolean closeHov = closeBtn.contains(mouseX, mouseY);
+        if (closeHov) ui.fill(closeBtn, UiTheme.SURFACE_HOVER);
+        UiIcons.drawClose(ui, closeBtn.centerX(), closeBtn.centerY(), closeHov ? UiTheme.TEXT_PRIMARY : UiTheme.TEXT_MUTED);
+        this.clicks.add(Pair.of(closeBtn, this.host::closeModal));
+        ui.fill(header.x(), header.bottom() - 1, header.right(), header.bottom(), UiTheme.HAIRLINE);
 
-        // Body: Left cover+meta | Right lyrics
         int leftW = Math.min(130, Math.max(96, body.w() * 34 / 100));
-        UiRect[] cols = body.splitLeft(leftW, UiTheme.SPACE_MD);
+        UiRect[] cols = body.splitLeft(leftW, 13);
         UiRect left = cols[0];
         UiRect right = cols[1];
+        ui.fill(left.right() + 6, body.y(), left.right() + 7, body.bottom(), UiTheme.HAIRLINE);
 
-        int coverSz = Math.min(left.w() - 8, Math.min(92, left.h() - 56));
+        int coverSz = Math.min(left.w() - 4, Math.min(92, left.h() - 52));
         if (coverSz >= 32) {
-            ui.renderCover(this.coverWidget, new UiRect(left.centerX() - coverSz / 2, left.y(), coverSz, coverSz), mouseX, mouseY, delta);
+            ui.renderCover(this.coverWidget, new UiRect(left.centerX() - coverSz / 2, left.y(), coverSz, coverSz),
+                    meta != null && meta.headPictureUrl() != null && !meta.headPictureUrl().isEmpty(), mouseX, mouseY, delta);
         }
         int my = left.y() + coverSz + 8;
         if (meta != null) {
@@ -124,95 +124,88 @@ public class TrackInfoModal implements WorkspacePane {
             }
         }
 
-        ui.fillPixelPanel(right, UiTheme.CARD_BG, UiTheme.BORDER, false);
-        this.lyricsViewport = right.inset(6);
-        int lineH = 13;
+        this.lyricsViewport = right;
+        int lineH = 14;
         int contentH = this.lyricLines.size() * lineH;
-        this.scroll = Math.max(0, Math.min(Math.max(0, contentH - this.lyricsViewport.h()), this.scroll));
+        this.scrollbar.updateBounds(this.lyricsViewport, contentH);
+        int scrollPx = this.scrollbar.scrollInt();
 
         ui.enableScissor(this.lyricsViewport);
         if (this.loadingLyrics) {
-            ui.drawCenteredText(Component.translatable("concerto.loading"),
-                    this.lyricsViewport.centerX(), this.lyricsViewport.centerY() - 4, UiTheme.ACCENT_CYAN, false);
+            ui.drawCenteredEllipsizedText(Component.translatable("concerto.loading").getString(),
+                    this.lyricsViewport, UiTheme.TEXT_SECONDARY, false);
         } else if (this.lyricLines.isEmpty()) {
-            ui.drawCenteredText(Component.translatable("concerto.player.no_lyrics"),
-                    this.lyricsViewport.centerX(), this.lyricsViewport.centerY() - 4, UiTheme.TEXT_MUTED, false);
+            ui.drawCenteredEllipsizedText(Component.translatable("concerto.player.no_lyrics").getString(),
+                    this.lyricsViewport, UiTheme.TEXT_MUTED, false);
         } else {
             for (int i = 0; i < this.lyricLines.size(); i++) {
-                int ly = this.lyricsViewport.y() + i * lineH - (int) this.scroll;
+                int ly = this.lyricsViewport.y() + i * lineH - scrollPx;
                 if (ly + lineH < this.lyricsViewport.y() || ly > this.lyricsViewport.bottom()) continue;
                 ui.drawEllipsizedText(this.lyricLines.get(i), this.lyricsViewport.x(), ly,
-                        this.lyricsViewport.w() - 6, UiTheme.TEXT_SECONDARY, false);
+                        this.lyricsViewport.w() - 10, UiTheme.TEXT_SECONDARY, false);
             }
         }
         ui.disableScissor();
-        ui.drawScrollbar(this.lyricsViewport, contentH, this.scroll);
+        this.scrollbar.render(ui, mouseX, mouseY);
 
-        // Footer actions
+        ui.fill(footer.x(), footer.y() - 3, footer.right(), footer.y() - 2, UiTheme.HAIRLINE);
         int fx = footer.x();
-        int bw = 54;
-        this.btn(ui, new UiRect(fx, footer.y() + 2, bw, 20), "▶ " + Component.translatable("concerto.screen.play").getString(),
-                mouseX, mouseY, true, true, () -> {
-                    if (MusicRoom.clientGetState() == MusicRoom.ClientState.MUSIC_AGENT) {
-                        ServerMusicAgentManager.clientAddMusic(this.music);
-                    } else {
-                        MusicPlayerHandler.INSTANCE.addMusicHereAsync(this.music, true);
+        int fy = footer.bottom() - UiTheme.CONTROL_HEIGHT;
+
+        String playLbl = Component.translatable("concerto.screen.play").getString();
+        int playW = Math.max(48, ui.fontWidth(playLbl) + 14);
+        UiRect playBtn = new UiRect(fx, fy, playW, UiTheme.CONTROL_HEIGHT);
+        ui.drawButton(playBtn, playLbl, playBtn.contains(mouseX, mouseY), true, true);
+        this.clicks.add(Pair.of(playBtn, () -> {
+            if (MusicRoom.clientGetState() == MusicRoom.ClientState.MUSIC_AGENT) {
+                ServerMusicAgentManager.clientAddMusic(this.music);
+            } else {
+                MusicPlayerHandler.INSTANCE.addMusicHereAsync(this.music, true, () -> {
+                    if (MusicPlayerHandler.INSTANCE.isPaused()) {
+                        MusicPlayerHandler.INSTANCE.tryForcePause(false);
                     }
-                    this.host.showToast("▶ " + title);
-                    this.host.closeModal();
                 });
-        fx += bw + 4;
+            }
+            this.host.showToast(Component.translatable("concerto.modern.toast.playing", title).getString());
+            this.host.closeModal();
+        }));
+        fx += playW + 4;
 
-        this.btn(ui, new UiRect(fx, footer.y() + 2, bw, 20), "+ " + Component.translatable("concerto.screen.add").getString(),
-                mouseX, mouseY, false, true, () -> {
-                    MusicPlayerHandler.INSTANCE.addMusicAsync(this.music, false);
-                    this.host.showToast("+ " + title);
-                });
-        fx += bw + 4;
-
-        if (this.music instanceof Likeable likeable) {
-            this.btn(ui, new UiRect(fx, footer.y() + 2, 24, 20), "♥", mouseX, mouseY, false, true,
-                    () -> ConcertoRunner.run(() -> {
-                        boolean ok = likeable.likeIt();
-                        this.host.showToast(ok ? "♥ " + title : Component.translatable("concerto.fail").getString());
-                    }));
-            fx += 28;
-        }
+        String addLbl = "+ " + Component.translatable("concerto.screen.add").getString();
+        int addW = Math.max(48, ui.fontWidth(addLbl) + 14);
+        UiRect addBtn = new UiRect(fx, fy, addW, UiTheme.CONTROL_HEIGHT);
+        ui.drawButton(addBtn, addLbl, addBtn.contains(mouseX, mouseY), false, true);
+        this.clicks.add(Pair.of(addBtn, () -> {
+            MusicPlayerHandler.INSTANCE.addMusicAsync(this.music, false);
+            this.host.showToast(Component.translatable("concerto.modern.toast.added", title).getString());
+        }));
+        fx += addW + 4;
 
         if (MusicDataPacket.isMusicSafe(this.music)) {
-            this.btn(ui, new UiRect(fx, footer.y() + 2, 52, 20), Component.translatable("concerto.screen.share").getString(),
-                    mouseX, mouseY, false, true, () -> ConcertoRunner.run(() -> {
-                        try {
-                            ClientMusicNetworkHandler.sendC2SMusicData(new MusicDataPacket(this.music, "@a", false));
-                            this.host.showToast("↗ " + title);
-                        } catch (Exception e) {
-                            this.host.showToast(Component.translatable("concerto.share.error").getString());
-                        }
-                    }));
-            fx += 56;
+            String shareLbl = Component.translatable("concerto.modern.share").getString();
+            int sw = Math.max(44, ui.fontWidth(shareLbl) + 14);
+            UiRect shareBtn = new UiRect(fx, fy, sw, UiTheme.CONTROL_HEIGHT);
+            ui.drawButton(shareBtn, shareLbl, shareBtn.contains(mouseX, mouseY), false, true);
+            this.clicks.add(Pair.of(shareBtn, () -> this.host.openShareTrack(this.music)));
         }
 
         String link = this.music.getLink();
         if (link != null && !link.isEmpty()) {
-            this.btn(ui, new UiRect(footer.right() - 68, footer.y() + 2, 68, 20),
-                    Component.translatable("concerto.screen.copy_link").getString(), mouseX, mouseY, false, true, () -> {
-                        Minecraft.getInstance().keyboardHandler.setClipboard(link);
-                        this.host.showToast(Component.translatable("concerto.screen.copy_link").getString());
-                    });
+            String copyLbl = Component.translatable("concerto.screen.copy_link").getString();
+            int cw = Math.max(58, ui.fontWidth(copyLbl) + 14);
+            UiRect copyBtn = new UiRect(footer.right() - cw, fy, cw, UiTheme.CONTROL_HEIGHT);
+            ui.drawButton(copyBtn, copyLbl, copyBtn.contains(mouseX, mouseY), false, true);
+            this.clicks.add(Pair.of(copyBtn, () -> {
+                Minecraft.getInstance().keyboardHandler.setClipboard(link);
+                this.host.showToast(Component.translatable("concerto.modern.toast.copied").getString());
+            }));
         }
-    }
-
-    private void btn(UiGraphics ui, UiRect r, String label, int mx, int my, boolean active, boolean enabled, Runnable onClick) {
-        boolean hov = enabled && r.contains(mx, my);
-        ui.fillPixelButton(r, hov, active, enabled);
-        int col = !enabled ? UiTheme.TEXT_MUTED : (active ? UiTheme.ACCENT_CYAN : (hov ? UiTheme.TEXT_PRIMARY : UiTheme.TEXT_SECONDARY));
-        ui.drawCenteredText(label, r.centerX(), r.centerY() - 4, col, false);
-        if (enabled && onClick != null) this.clicks.add(Pair.of(r, onClick));
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0) return true;
+        if (this.scrollbar.mouseClicked(mouseX, mouseY, button)) return true;
         if (!this.modalRect.contains(mouseX, mouseY)) {
             this.host.closeModal();
             return true;
@@ -227,10 +220,18 @@ public class TrackInfoModal implements WorkspacePane {
     }
 
     @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
+        return this.scrollbar.mouseDragged(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        return this.scrollbar.mouseReleased(button);
+    }
+
+    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double verticalDelta) {
-        if (this.lyricsViewport.contains(mouseX, mouseY)) {
-            this.scroll = Math.max(0, this.scroll - verticalDelta * 22.0);
-        }
+        this.scrollbar.mouseScrolled(mouseX, mouseY, verticalDelta);
         return true;
     }
 

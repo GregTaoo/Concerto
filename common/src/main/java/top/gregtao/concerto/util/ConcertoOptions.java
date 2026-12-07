@@ -27,10 +27,17 @@ public class ConcertoOptions {
         this.config = config;
 
         this.updaters.add(new SingleBooleanOption(
-                "previewNewUi",
-                Component.translatable("concerto.options.previewNewUi.tooltip"),
-                value -> this.config.options.previewNewUi = value,
-                () -> this.config.options.previewNewUi
+                "modernUi",
+                Component.translatable("concerto.options.modernUi.tooltip"),
+                value -> this.config.options.modernUi = value,
+                () -> this.config.options.modernUi
+        ));
+
+        this.updaters.add(new SingleBooleanOption(
+                "modernHud",
+                Component.translatable("concerto.options.modernHud.tooltip"),
+                value -> this.config.options.modernHud = value,
+                () -> this.config.options.modernHud
         ));
 
         this.updaters.add(new SingleBooleanOption(

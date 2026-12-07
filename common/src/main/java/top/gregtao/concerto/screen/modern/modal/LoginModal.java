@@ -1,4 +1,4 @@
-package top.gregtao.concerto.screen.preview.modal;
+package top.gregtao.concerto.screen.modern.modal;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -13,12 +13,9 @@ import top.gregtao.concerto.core.http.netease.NeteaseCloudApiClient;
 import top.gregtao.concerto.core.http.qq.QQMusicApiClient;
 import top.gregtao.concerto.core.util.ConcertoRunner;
 import top.gregtao.concerto.core.util.Pair;
-import top.gregtao.concerto.screen.preview.ConcertoWorkspaceScreen.OnlineSource;
-import top.gregtao.concerto.screen.preview.compat.UiGraphics;
-import top.gregtao.concerto.screen.preview.ui.UiRect;
-import top.gregtao.concerto.screen.preview.ui.UiTheme;
-import top.gregtao.concerto.screen.preview.ui.WorkspaceHost;
-import top.gregtao.concerto.screen.preview.ui.WorkspacePane;
+import top.gregtao.concerto.screen.modern.ConcertoWorkspaceScreen.OnlineSource;
+import top.gregtao.concerto.screen.modern.compat.UiGraphics;
+import top.gregtao.concerto.screen.modern.ui.*;
 import top.gregtao.concerto.screen.widget.URLImageWidget;
 import top.gregtao.concerto.util.QRCodeRenderer;
 
@@ -26,8 +23,7 @@ import java.net.http.HttpResponse;
 import java.util.*;
 
 /**
- * Inline modern pixel-art login modal supporting QR / Password / Captcha / Cookie
- * across Netease Cloud, QQ Music, and KuGou Music without kicking the player out.
+ * Minimal, Minecraft-natural inline login modal supporting QR / Password / Captcha / Cookie.
  */
 public class LoginModal implements WorkspacePane {
 
@@ -80,9 +76,9 @@ public class LoginModal implements WorkspacePane {
 
     @Override
     public void onActivate(WorkspaceHost host) {
-        this.field1 = new EditBox(Minecraft.getInstance().font, 0, 0, 220, 18, Component.empty());
+        this.field1 = new EditBox(Minecraft.getInstance().font, 0, 0, 220, 12, Component.empty());
         this.field1.setMaxLength(50000);
-        this.field2 = new EditBox(Minecraft.getInstance().font, 0, 0, 220, 18, Component.empty());
+        this.field2 = new EditBox(Minecraft.getInstance().font, 0, 0, 220, 12, Component.empty());
         this.field2.setMaxLength(256);
         host.registerEditBox(this.field1);
         host.registerEditBox(this.field2);
@@ -144,7 +140,7 @@ public class LoginModal implements WorkspacePane {
                     this.qrWidget.setUrl(dataUrl);
                     this.qrWidget.loadImage(false, false);
                     this.qrKey = key;
-                    this.statusText = Component.translatable("concerto.screen.login.qrcode.waiting").getString();
+                    this.statusText = Component.translatable("concerto.modern.qr_waiting").getString();
                 } else {
                     this.statusText = Component.translatable("concerto.fail").getString();
                 }
@@ -236,7 +232,7 @@ public class LoginModal implements WorkspacePane {
     }
 
     private void completeLogin() {
-        this.host.showToast("✓ " + Component.translatable("concerto.screen.login").getString());
+        this.host.showToast(Component.translatable("concerto.screen.login.success").getString());
         this.host.closeModal();
         if (this.onSuccess != null) this.onSuccess.run();
     }
@@ -256,7 +252,7 @@ public class LoginModal implements WorkspacePane {
                 String msg = Component.translatable("concerto.fail").getString();
                 if (m == Method.COOKIE) {
                     ok = this.applyCookieHeader(v1);
-                    if (ok) msg = "OK";
+                    if (ok) msg = Component.translatable("concerto.success").getString();
                 } else if (m == Method.PASSWORD) {
                     if (this.source == OnlineSource.NETEASE) {
                         Pair<Integer, String> res = v1.contains("@")
@@ -352,7 +348,7 @@ public class LoginModal implements WorkspacePane {
                 } else if (this.source == OnlineSource.KUGOU) {
                     KuGouMusicApiClient.INSTANCE.sendPhoneCaptcha(phone);
                 }
-                this.statusText = "✓ Captcha sent";
+                this.statusText = Component.translatable("concerto.captcha.163.success").getString();
             } catch (Exception e) {
                 this.statusText = Component.translatable("concerto.fail").getString();
             }
@@ -362,94 +358,81 @@ public class LoginModal implements WorkspacePane {
     @Override
     public void render(UiGraphics ui, UiRect screenBounds, int mouseX, int mouseY, float delta) {
         this.clicks.clear();
-        ui.fill(screenBounds, 0xA805080D);
+        ui.fill(screenBounds, UiTheme.MODAL_DIM);
 
         int mw = Math.min(340, screenBounds.w() - 32);
-        int mh = Math.min(240, screenBounds.h() - 32);
+        int mh = Math.min(230, screenBounds.h() - 32);
         this.modalRect = new UiRect(screenBounds.centerX() - mw / 2, screenBounds.centerY() - mh / 2, mw, mh);
-        ui.fillPixelPanel(this.modalRect, UiTheme.RAIL_BG, UiTheme.BORDER_ACCENT, true);
+        ui.fillSurface(this.modalRect, UiTheme.SURFACE_MODAL, UiTheme.BORDER_HOVER);
 
         UiRect inner = this.modalRect.inset(UiTheme.SPACE_MD);
-        String title = Component.translatable("concerto.screen.login").getString() + " · "
+        String title = Component.translatable("concerto.modern.login_title").getString() + " · "
                 + Component.translatable(this.source.labelKey).getString();
-        ui.drawEllipsizedText(title, inner.x(), inner.y() + 4, inner.w() - 28, UiTheme.ACCENT_CYAN, false);
-        this.btn(ui, new UiRect(inner.right() - 20, inner.y(), 20, 18), "✕", mouseX, mouseY, false, true, this.host::closeModal);
+        UiRect headRow = new UiRect(inner.x(), inner.y(), inner.w(), 20);
+        ui.drawEllipsizedText(title, headRow.x(), ui.textCenterY(headRow), headRow.w() - 26, UiTheme.TEXT_PRIMARY, true);
+        UiRect closeBtn = new UiRect(headRow.right() - 20, headRow.y(), 20, 20);
+        boolean closeHov = closeBtn.contains(mouseX, mouseY);
+        if (closeHov) ui.fill(closeBtn, UiTheme.SURFACE_HOVER);
+        UiIcons.drawClose(ui, closeBtn.centerX(), closeBtn.centerY(), closeHov ? UiTheme.TEXT_PRIMARY : UiTheme.TEXT_MUTED);
+        this.clicks.add(Pair.of(closeBtn, this.host::closeModal));
 
-        // Method tabs
         int tabY = inner.y() + 24;
-        int tabW = (inner.w() - (this.methods.size() - 1) * 4) / this.methods.size();
+        int tabW = inner.w() / this.methods.size();
         int tx = inner.x();
         for (Method m : this.methods) {
-            UiRect tr = new UiRect(tx, tabY, tabW, 18);
-            this.btn(ui, tr, Component.translatable(m.labelKey).getString(), mouseX, mouseY,
-                    this.activeMethod == m, true, () -> this.selectMethod(m));
-            tx += tabW + 4;
+            UiRect tr = new UiRect(tx, tabY, tabW, UiTheme.CONTROL_HEIGHT);
+            ui.drawTab(tr, Component.translatable(m.labelKey).getString(), this.activeMethod == m, tr.contains(mouseX, mouseY), true);
+            this.clicks.add(Pair.of(tr, () -> this.selectMethod(m)));
+            tx += tabW;
         }
+        ui.fill(inner.x(), tabY + UiTheme.CONTROL_HEIGHT, inner.right(), tabY + UiTheme.CONTROL_HEIGHT + 1, UiTheme.HAIRLINE);
 
-        int bodyY = tabY + 26;
+        int bodyY = tabY + UiTheme.CONTROL_HEIGHT + 8;
         boolean qr = this.isQrMethod(this.activeMethod);
-        if (this.field1 != null) {
-            this.field1.visible = !qr;
-            this.field1.active = !qr;
-        }
-        if (this.field2 != null) {
-            boolean showSecond = this.activeMethod == Method.PASSWORD || this.activeMethod == Method.CAPTCHA;
-            this.field2.visible = showSecond;
-            this.field2.active = showSecond;
-        }
-
         if (qr) {
-            int qrSize = Math.min(104, inner.bottom() - bodyY - 40);
-            UiRect qrBox = new UiRect(inner.centerX() - qrSize / 2, bodyY, qrSize, qrSize);
-            ui.renderCover(this.qrWidget, qrBox, mouseX, mouseY, delta);
-            ui.drawCenteredText(this.statusText, inner.centerX(), qrBox.bottom() + 6, UiTheme.TEXT_SECONDARY, false);
-            this.btn(ui, new UiRect(inner.centerX() - 40, inner.bottom() - 20, 80, 20),
-                    Component.translatable("concerto.screen.refresh").getString(), mouseX, mouseY, false, !this.qrLoading, this::refreshQr);
-        } else if (this.activeMethod == Method.COOKIE) {
-            ui.drawText("Cookie Header:", inner.x(), bodyY, UiTheme.TEXT_SECONDARY, false);
-            if (this.field1 != null) {
-                this.field1.setPosition(inner.x(), bodyY + 14);
-                this.field1.setWidth(inner.w());
-            }
-            ui.drawEllipsizedText(this.statusText, inner.x(), bodyY + 40, inner.w(), UiTheme.ACCENT_AMBER, false);
-            this.btn(ui, new UiRect(inner.centerX() - 50, inner.bottom() - 20, 100, 20),
-                    Component.translatable("concerto.screen.login.confirm").getString(), mouseX, mouseY, true, !this.busy, this::submitForm);
-        } else {
-            String l1 = this.activeMethod == Method.CAPTCHA
-                    ? Component.translatable("concerto.screen.login.phone").getString()
-                    : Component.translatable("concerto.screen.login.username").getString();
-            String l2 = this.activeMethod == Method.CAPTCHA
-                    ? Component.translatable("concerto.screen.login.captcha").getString()
-                    : Component.translatable("concerto.screen.login.password").getString();
-            ui.drawText(l1, inner.x(), bodyY, UiTheme.TEXT_SECONDARY, false);
-            if (this.field1 != null) {
-                int w1 = this.activeMethod == Method.CAPTCHA ? inner.w() - 74 : inner.w();
-                this.field1.setPosition(inner.x(), bodyY + 12);
-                this.field1.setWidth(w1);
-                if (this.activeMethod == Method.CAPTCHA) {
-                    String capLbl = this.captchaCooldown > 0 ? (this.captchaCooldown / 20) + "s"
-                            : Component.translatable("concerto.screen.login.get_captcha").getString();
-                    this.btn(ui, new UiRect(inner.right() - 70, bodyY + 11, 70, 20), capLbl,
-                            mouseX, mouseY, false, this.captchaCooldown == 0, this::sendCaptcha);
-                }
-            }
-            ui.drawText(l2, inner.x(), bodyY + 38, UiTheme.TEXT_SECONDARY, false);
-            if (this.field2 != null) {
-                this.field2.setPosition(inner.x(), bodyY + 50);
-                this.field2.setWidth(inner.w());
-            }
-            ui.drawEllipsizedText(this.statusText, inner.x(), bodyY + 76, inner.w(), UiTheme.ACCENT_AMBER, false);
-            this.btn(ui, new UiRect(inner.centerX() - 50, inner.bottom() - 20, 100, 20),
-                    Component.translatable("concerto.screen.login.confirm").getString(), mouseX, mouseY, true, !this.busy, this::submitForm);
-        }
-    }
+            if (this.field1 != null) { this.field1.visible = false; this.field1.active = false; }
+            if (this.field2 != null) { this.field2.visible = false; this.field2.active = false; }
 
-    private void btn(UiGraphics ui, UiRect r, String label, int mx, int my, boolean active, boolean enabled, Runnable onClick) {
-        boolean hov = enabled && r.contains(mx, my);
-        ui.fillPixelButton(r, hov, active, enabled);
-        int col = !enabled ? UiTheme.TEXT_MUTED : (active ? UiTheme.ACCENT_CYAN : (hov ? UiTheme.TEXT_PRIMARY : UiTheme.TEXT_SECONDARY));
-        ui.drawEllipsizedText(label, r.x() + Math.max(2, (r.w() - ui.fontWidth(label)) / 2), r.centerY() - 4, r.w() - 4, col, false);
-        if (enabled && onClick != null) this.clicks.add(Pair.of(r, onClick));
+            int qrSize = Math.min(96, inner.bottom() - bodyY - 40);
+            UiRect qrBox = new UiRect(inner.centerX() - qrSize / 2, bodyY, qrSize, qrSize);
+            ui.renderCover(this.qrWidget, qrBox, this.qrKey != null, mouseX, mouseY, delta);
+            ui.drawCenteredText(this.statusText, inner.centerX(), qrBox.bottom() + 6, UiTheme.TEXT_SECONDARY, false);
+            UiRect refBtn = new UiRect(inner.centerX() - 40, inner.bottom() - UiTheme.CONTROL_HEIGHT, 80, UiTheme.CONTROL_HEIGHT);
+            ui.drawButton(refBtn, Component.translatable("concerto.refresh").getString(),
+                    !this.qrLoading && refBtn.contains(mouseX, mouseY), false, !this.qrLoading);
+            if (!this.qrLoading) this.clicks.add(Pair.of(refBtn, this::refreshQr));
+        } else if (this.activeMethod == Method.COOKIE) {
+            if (this.field2 != null) { this.field2.visible = false; this.field2.active = false; }
+            ui.drawText(Component.translatable("concerto.screen.login.type.cookie"), inner.x(), bodyY, UiTheme.TEXT_SECONDARY, false);
+            ui.drawInputBox(new UiRect(inner.x(), bodyY + 14, inner.w(), UiTheme.CONTROL_HEIGHT), this.field1, "key1=value1; key2=value2;");
+            ui.drawEllipsizedText(this.statusText, inner.x(), bodyY + 42, inner.w(), UiTheme.ACCENT_GOLD, false);
+            UiRect okBtn = new UiRect(inner.centerX() - 50, inner.bottom() - UiTheme.CONTROL_HEIGHT, 100, UiTheme.CONTROL_HEIGHT);
+            ui.drawButton(okBtn, Component.translatable("concerto.screen.login.confirm").getString(),
+                    !this.busy && okBtn.contains(mouseX, mouseY), true, !this.busy);
+            if (!this.busy) this.clicks.add(Pair.of(okBtn, this::submitForm));
+        } else {
+            String l1 = Component.translatable("concerto.screen.login.username").getString().replaceAll("[:：]\\s*$", "");
+            String l2 = Component.translatable(this.activeMethod == Method.CAPTCHA
+                    ? "concerto.screen.login.captcha" : "concerto.screen.login.password").getString().replaceAll("[:：]\\s*$", "");
+            ui.drawText(l1, inner.x(), bodyY, UiTheme.TEXT_SECONDARY, false);
+            int w1 = this.activeMethod == Method.CAPTCHA ? inner.w() - 74 : inner.w();
+            ui.drawInputBox(new UiRect(inner.x(), bodyY + 13, w1, UiTheme.CONTROL_HEIGHT), this.field1, "");
+            if (this.activeMethod == Method.CAPTCHA) {
+                String capLbl = this.captchaCooldown > 0 ? (this.captchaCooldown / 20) + "s"
+                        : Component.translatable("concerto.screen.login.get_captcha").getString();
+                UiRect capBtn = new UiRect(inner.right() - 70, bodyY + 13, 70, UiTheme.CONTROL_HEIGHT);
+                ui.drawButton(capBtn, capLbl, this.captchaCooldown == 0 && capBtn.contains(mouseX, mouseY),
+                        false, this.captchaCooldown == 0);
+                if (this.captchaCooldown == 0) this.clicks.add(Pair.of(capBtn, this::sendCaptcha));
+            }
+            ui.drawText(l2, inner.x(), bodyY + 40, UiTheme.TEXT_SECONDARY, false);
+            ui.drawInputBox(new UiRect(inner.x(), bodyY + 53, inner.w(), UiTheme.CONTROL_HEIGHT), this.field2, "");
+            ui.drawEllipsizedText(this.statusText, inner.x(), bodyY + 80, inner.w(), UiTheme.ACCENT_GOLD, false);
+            UiRect okBtn = new UiRect(inner.centerX() - 50, inner.bottom() - UiTheme.CONTROL_HEIGHT, 100, UiTheme.CONTROL_HEIGHT);
+            ui.drawButton(okBtn, Component.translatable("concerto.screen.login.confirm").getString(),
+                    !this.busy && okBtn.contains(mouseX, mouseY), true, !this.busy);
+            if (!this.busy) this.clicks.add(Pair.of(okBtn, this::submitForm));
+        }
     }
 
     @Override
@@ -465,7 +448,7 @@ public class LoginModal implements WorkspacePane {
                 return true;
             }
         }
-        return false; // allow EditBox clicks
+        return false;
     }
 
     @Override

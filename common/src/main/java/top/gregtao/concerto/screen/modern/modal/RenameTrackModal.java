@@ -1,4 +1,4 @@
-package top.gregtao.concerto.screen.preview.modal;
+package top.gregtao.concerto.screen.modern.modal;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
@@ -6,18 +6,18 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 import top.gregtao.concerto.core.util.Pair;
-import top.gregtao.concerto.screen.preview.compat.UiGraphics;
-import top.gregtao.concerto.screen.preview.ui.UiRect;
-import top.gregtao.concerto.screen.preview.ui.UiTheme;
-import top.gregtao.concerto.screen.preview.ui.WorkspaceHost;
-import top.gregtao.concerto.screen.preview.ui.WorkspacePane;
+import top.gregtao.concerto.screen.modern.compat.UiGraphics;
+import top.gregtao.concerto.screen.modern.ui.UiRect;
+import top.gregtao.concerto.screen.modern.ui.UiTheme;
+import top.gregtao.concerto.screen.modern.ui.WorkspaceHost;
+import top.gregtao.concerto.screen.modern.ui.WorkspacePane;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Inline modern pixel-art modal for renaming a track in the main playlist.
+ * Minimal, Minecraft-natural modal for renaming a track.
  */
 public class RenameTrackModal implements WorkspacePane {
 
@@ -28,6 +28,7 @@ public class RenameTrackModal implements WorkspacePane {
 
     private EditBox inputBox;
     private UiRect modalRect = new UiRect(0, 0, 0, 0);
+    private UiRect inputRect = new UiRect(0, 0, 0, 0);
 
     public RenameTrackModal(WorkspaceHost host, String initialTitle, Consumer<String> onSave) {
         this.host = host;
@@ -37,12 +38,12 @@ public class RenameTrackModal implements WorkspacePane {
 
     @Override
     public void onActivate(WorkspaceHost host) {
-        this.inputBox = new EditBox(Minecraft.getInstance().font, 0, 0, 220, 20,
+        this.inputBox = new EditBox(Minecraft.getInstance().font, 0, 0, 220, 12,
                 Component.translatable("concerto.screen.edit_music_title.hint"));
         this.inputBox.setMaxLength(1024);
         this.inputBox.setValue(this.initialTitle);
-        this.inputBox.setFocused(true);
         host.registerEditBox(this.inputBox);
+        host.focusEditBox(this.inputBox);
     }
 
     @Override
@@ -64,37 +65,28 @@ public class RenameTrackModal implements WorkspacePane {
     @Override
     public void render(UiGraphics ui, UiRect screenBounds, int mouseX, int mouseY, float delta) {
         this.clicks.clear();
-        ui.fill(screenBounds, 0xA805080D);
+        ui.fill(screenBounds, UiTheme.MODAL_DIM);
 
         int mw = Math.min(300, screenBounds.w() - 32);
-        int mh = 94;
+        int mh = 92;
         this.modalRect = new UiRect(screenBounds.centerX() - mw / 2, screenBounds.centerY() - mh / 2, mw, mh);
-        ui.fillPixelPanel(this.modalRect, UiTheme.RAIL_BG, UiTheme.BORDER_ACCENT, true);
+        ui.fillSurface(this.modalRect, UiTheme.SURFACE_MODAL, UiTheme.BORDER_HOVER);
 
         UiRect inner = this.modalRect.inset(UiTheme.SPACE_MD);
-        ui.drawText(Component.translatable("concerto.screen.edit_music_title"), inner.x(), inner.y() + 2, UiTheme.ACCENT_CYAN, false);
+        ui.drawText(Component.translatable("concerto.screen.edit_music_title"), inner.x(), inner.y(), UiTheme.TEXT_PRIMARY, true);
 
-        if (this.inputBox != null) {
-            this.inputBox.setPosition(inner.x(), inner.y() + 18);
-            this.inputBox.setWidth(inner.w());
-            this.inputBox.visible = true;
-            this.inputBox.active = true;
-        }
+        UiRect inputRect = new UiRect(inner.x(), inner.y() + 18, inner.w(), UiTheme.CONTROL_HEIGHT);
+        this.inputRect = inputRect;
+        ui.drawInputBox(inputRect, this.inputBox, Component.translatable("concerto.screen.edit_music_title.hint").getString());
 
-        int btnY = inner.bottom() - 20;
+        int btnY = inner.bottom() - UiTheme.CONTROL_HEIGHT;
         int btnW = (inner.w() - 6) / 2;
-        this.btn(ui, new UiRect(inner.x(), btnY, btnW, 20), Component.translatable("concerto.screen.save").getString(),
-                mouseX, mouseY, true, this::save);
-        this.btn(ui, new UiRect(inner.x() + btnW + 6, btnY, btnW, 20), CommonComponents.GUI_CANCEL.getString(),
-                mouseX, mouseY, false, this.host::closeModal);
-    }
-
-    private void btn(UiGraphics ui, UiRect r, String label, int mx, int my, boolean active, Runnable onClick) {
-        boolean hov = r.contains(mx, my);
-        ui.fillPixelButton(r, hov, active, true);
-        ui.drawCenteredText(label, r.centerX(), r.centerY() - 4,
-                active ? UiTheme.ACCENT_CYAN : (hov ? UiTheme.TEXT_PRIMARY : UiTheme.TEXT_SECONDARY), false);
-        this.clicks.add(Pair.of(r, onClick));
+        UiRect saveBtn = new UiRect(inner.x(), btnY, btnW, UiTheme.CONTROL_HEIGHT);
+        UiRect cancelBtn = new UiRect(inner.right() - btnW, btnY, btnW, UiTheme.CONTROL_HEIGHT);
+        ui.drawButton(saveBtn, Component.translatable("concerto.screen.save").getString(), saveBtn.contains(mouseX, mouseY), true, true);
+        ui.drawButton(cancelBtn, CommonComponents.GUI_CANCEL.getString(), cancelBtn.contains(mouseX, mouseY), false, true);
+        this.clicks.add(Pair.of(saveBtn, this::save));
+        this.clicks.add(Pair.of(cancelBtn, this.host::closeModal));
     }
 
     @Override
@@ -110,7 +102,11 @@ public class RenameTrackModal implements WorkspacePane {
                 return true;
             }
         }
-        return false; // allow EditBox click through
+        if (this.inputRect.contains(mouseX, mouseY) && this.inputBox != null) {
+            this.host.focusEditBox(this.inputBox);
+            return false;
+        }
+        return false;
     }
 
     @Override

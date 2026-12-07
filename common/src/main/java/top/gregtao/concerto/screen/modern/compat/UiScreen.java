@@ -1,20 +1,19 @@
-package top.gregtao.concerto.screen.preview.compat;
+package top.gregtao.concerto.screen.modern.compat;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
-import top.gregtao.concerto.screen.preview.ui.UiTheme;
+import top.gregtao.concerto.screen.modern.ui.UiTheme;
 
 import java.nio.file.Path;
 import java.util.List;
 
 /**
  * Version-agnostic Screen adapter for the Concerto Preview UI.
- * Subclasses override onRender / onMouseClick / onMouseDrag / onMouseRelease /
- * onMouseScroll / onKeyPress so MC 1.20.1 ~ 26.3+ signature changes stay
- * isolated inside this single file.
+ * Uses Minecraft's native blurred background + subtle neutral scrim so the UI
+ * blends naturally with the game world and panorama.
  */
 public abstract class UiScreen extends Screen {
 
@@ -36,16 +35,15 @@ public abstract class UiScreen extends Screen {
 
     @Override
     public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        graphics.fill(0, 0, this.width, this.height, UiTheme.BACKDROP);
+        super.renderBackground(graphics, mouseX, mouseY, delta);
+        graphics.fill(0, 0, this.width, this.height, UiTheme.SCRIM);
+        this.onRenderBackgroundLayer(new UiGraphics(graphics, this.font), mouseX, mouseY, delta);
     }
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        this.renderBackground(graphics, mouseX, mouseY, delta);
-        UiGraphics ui = new UiGraphics(graphics, this.font);
-        this.onRenderBackgroundLayer(ui, mouseX, mouseY, delta);
         super.render(graphics, mouseX, mouseY, delta);
-        this.onRenderForegroundLayer(ui, mouseX, mouseY, delta);
+        this.onRenderForegroundLayer(new UiGraphics(graphics, this.font), mouseX, mouseY, delta);
     }
 
     protected void onRenderBackgroundLayer(UiGraphics ui, int mouseX, int mouseY, float delta) {}

@@ -1,6 +1,6 @@
-package top.gregtao.concerto.screen.preview.ui;
+package top.gregtao.concerto.screen.modern.ui;
 
-import top.gregtao.concerto.screen.preview.compat.UiGraphics;
+import top.gregtao.concerto.screen.modern.compat.UiGraphics;
 
 /**
  * Lifecycle and input contract for each workspace tab pane or inline modal.

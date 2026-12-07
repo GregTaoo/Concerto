@@ -1,4 +1,4 @@
-package top.gregtao.concerto.screen.preview.ui;
+package top.gregtao.concerto.screen.modern.ui;
 
 /**
  * Immutable integer pixel rectangle with composable layout helpers.

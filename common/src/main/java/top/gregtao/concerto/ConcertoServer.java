@@ -50,6 +50,7 @@ public class ConcertoServer {
         if (getBridge().isDedicatedServer()) {
             // 只在专用服务器同步配置
             ClientConfig.INSTANCE.options.kuGouMusicLite = ServerConfig.INSTANCE.options.kuGouMusicLite;
+            ClientConfig.INSTANCE.options.neteaseApiServer = ServerConfig.INSTANCE.options.neteaseApiServer;
         }
         PresetPlaylistsConfig.PRESET_RADIOS.read();
         NeteaseCloudApiClient.INSTANCE.readCookie();

@@ -15,7 +15,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class PresetPlaylistsConfig {
 
@@ -24,6 +26,7 @@ public class PresetPlaylistsConfig {
 
     private final File folder;
     private final List<Playlist> radios = new ArrayList<>();
+    private final Map<Playlist, File> radioFiles = new IdentityHashMap<>();
 
     public PresetPlaylistsConfig(String folder) {
         this.folder = new File("Concerto/" + folder);
@@ -48,6 +51,7 @@ public class PresetPlaylistsConfig {
             Concerto.getLogger().info("No preset radios found.");
         }
         this.radios.clear();
+        this.radioFiles.clear();
         File[] files = this.folder.listFiles((dir, name) -> name.toLowerCase().endsWith(".json"));
         if (files != null && files.length > 0) {
             for (File file : files) {
@@ -62,6 +66,7 @@ public class PresetPlaylistsConfig {
                             Concerto.getLogger().info("Free time playlist for server music agent is loaded.");
                         }
                         this.radios.add(playlist);
+                        this.radioFiles.put(playlist, file);
                         Concerto.getLogger().info("Loaded preset radio: {} in {}",
                                 playlist.getMeta().title(), file.getName());
                     }
@@ -118,9 +123,25 @@ public class PresetPlaylistsConfig {
             Concerto.getLogger().error("Cannot create/open file: {}", e.toString());
             return false;
         }
-
-        LOCAL_PLAYLISTS.radios.add(playlist);
+        LOCAL_PLAYLISTS.radioFiles.put(playlist, file);
+        if (!LOCAL_PLAYLISTS.radios.contains(playlist)) {
+            LOCAL_PLAYLISTS.radios.add(playlist);
+        }
         return true;
     }
 
+    public boolean deleteLocalPlaylist(Playlist playlist) {
+        if (playlist == null) return false;
+        File file = this.radioFiles.remove(playlist);
+        this.radios.remove(playlist);
+        if (file != null && file.exists()) {
+            try {
+                return Files.deleteIfExists(file.toPath());
+            } catch (IOException e) {
+                Concerto.getLogger().error("Cannot delete playlist file {}: {}", file.getName(), e.toString());
+                return false;
+            }
+        }
+        return true;
+    }
 }

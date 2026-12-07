@@ -96,7 +96,8 @@ public class LocalFileMusic extends PathFileMusic {
             this.setMusicMeta(new TimelessMusicMetaData(
                     author == null || author.isEmpty() ? Concerto.getCoreBridge().getTranslatable("concerto.unknown") : author,
                     title == null || title.isEmpty() ? this.getRawPath() : title,
-                    Sources.LOCAL_FILE.getName()
+                    Sources.LOCAL_FILE.getName(),
+                    coverImg == null ? "" : coverImg
             ));
         } else {
             this.setMusicMeta(new BasicMusicMetaData(

@@ -67,7 +67,7 @@ public class ServerMusicAgent {
 
     private ServerMusicAgent(ServerNetworkBridge serverBridge, MusicRoom.ServerNetworkBridge roomServerBridge) {
         this.serverBridge = serverBridge;
-        this.room = new MusicRoom("#Server", ROOM_UUID, roomServerBridge);
+        this.room = new MusicRoom("#Server", ROOM_UUID, "#Server", roomServerBridge);
         MusicRoom.ROOMS.put(this.room.uuid, this.room);
 
         // Listeners for manual triggers or unexpected external state changes

@@ -102,10 +102,18 @@ public class MusicRoomManager {
     }
 
     public static void clientRemove() {
+        if (!ConcertoClient.isServerAvailable()) {
+            MusicRoom.clientForceDetach();
+            return;
+        }
         MusicRoom.clientRemove(CLIENT_BRIDGE);
     }
 
     public static void clientQuit() {
+        if (!ConcertoClient.isServerAvailable()) {
+            MusicRoom.clientForceDetach();
+            return;
+        }
         MusicRoom.clientQuit(CLIENT_BRIDGE);
     }
 

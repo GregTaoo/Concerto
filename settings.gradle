@@ -12,6 +12,7 @@ pluginManagement {
 include("core")
 include("common")
 include("paper")
+include("velocity")
 include("fabric")
 // no NeoForge for 1.20.1 (NeoForge starts at 1.20.2)
 

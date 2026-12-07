@@ -27,6 +27,13 @@ public class ConcertoOptions {
         this.config = config;
 
         this.updaters.add(new SingleBooleanOption(
+                "previewNewUi",
+                Component.translatable("concerto.options.previewNewUi.tooltip"),
+                value -> this.config.options.previewNewUi = value,
+                () -> this.config.options.previewNewUi
+        ));
+
+        this.updaters.add(new SingleBooleanOption(
                 "confirmAfterReceived",
                 value -> this.config.options.confirmAfterReceived = value,
                 () -> this.config.options.confirmAfterReceived

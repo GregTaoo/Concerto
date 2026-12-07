@@ -121,6 +121,9 @@ public class ClientConfig extends ConfigFile {
 
         // 自定义网易云音乐 API 服务器地址（兼容 neteasecloudmusicapienhanced/api-enhanced），留空则直连官方接口
         public String neteaseApiServer = "";
+
+        // 预览版现代像素风工作台界面（默认关闭，保持经典界面）
+        public boolean previewNewUi = false;
     }
 
     public enum PlaybackBackend {

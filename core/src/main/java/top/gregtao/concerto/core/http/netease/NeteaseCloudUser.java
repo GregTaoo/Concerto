@@ -2,15 +2,11 @@ package top.gregtao.concerto.core.http.netease;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import top.gregtao.concerto.core.http.HttpApiClient;
-import top.gregtao.concerto.core.http.HttpRequestBuilder;
 import top.gregtao.concerto.core.music.NeteaseCloudMusic;
 import top.gregtao.concerto.core.music.list.NeteaseCloudPlaylist;
 
-import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public class NeteaseCloudUser {
 
@@ -27,15 +23,14 @@ public class NeteaseCloudUser {
     }
 
     public boolean updateLoginStatus() {
-        String url = "https://music.163.com/api/w/nuser/account/get";
-        JsonObject object = HttpApiClient.parseJson(this.apiClient.open().url(url).post());
-        if (object == null || object.get("account").isJsonNull()) {
+        JsonObject object = this.apiClient.getBackend().getUserAccount();
+        if (object == null || !object.has("account") || object.get("account").isJsonNull()
+                || !object.has("profile") || object.get("profile").isJsonNull()) {
             this.loggedIn = false;
         } else {
             this.uid = object.getAsJsonObject("profile").get("userId").getAsLong();
-            String url1 = "https://music.163.com/api/v1/user/detail/" + this.uid;
-            JsonObject detail = HttpApiClient.parseJson(this.apiClient.open().url(url1).post());
-            if (detail == null) return false;
+            JsonObject detail = this.apiClient.getBackend().getUserDetail(this.uid);
+            if (detail == null || !detail.has("profile") || detail.get("profile").isJsonNull()) return false;
             JsonObject profile = detail.getAsJsonObject("profile");
             this.nickname = profile.get("nickname").getAsString();
             this.signature = profile.get("signature").getAsString();
@@ -46,20 +41,15 @@ public class NeteaseCloudUser {
     }
 
     public void logout() {
-        this.apiClient.open().url("https://music.163.com/api/logout").get();
+        this.apiClient.getBackend().logout();
         this.apiClient.clearCookie();
         this.loggedIn = false;
     }
 
     public List<NeteaseCloudPlaylist> getUserPlaylists(int page) {
         List<NeteaseCloudPlaylist> lists = new ArrayList<>();
-        String url = "https://music.163.com/api/user/playlist";
-        JsonObject object = HttpApiClient.parseJson(this.apiClient.open().url(url).post(
-                HttpResponse.BodyHandlers.ofString(),
-                HttpRequestBuilder.ContentType.FORM,
-                Map.of("uid", this.uid, "limit", 30, "offset", 30 * page, "includeVideo", true)
-        ));
-        if (object != null) {
+        JsonObject object = this.apiClient.getBackend().getUserPlaylists(this.uid, page);
+        if (object != null && object.has("playlist") && object.get("playlist").isJsonArray()) {
             JsonArray array = object.getAsJsonArray("playlist");
             array.forEach(element -> lists.add(new NeteaseCloudPlaylist(element.getAsJsonObject(), false, true)));
         }
@@ -67,9 +57,7 @@ public class NeteaseCloudUser {
     }
 
     public boolean likeMusic(String id, boolean like) {
-        JsonObject object = HttpApiClient.parseJson(this.apiClient.open().url("https://music.163.com/api/radio/like", Map.of(
-                "alg", "itembased", "trackId", id, "like", like
-        )).post());
+        JsonObject object = this.apiClient.getBackend().likeMusic(id, like);
         return object != null && object.get("code").getAsInt() == 200;
     }
 

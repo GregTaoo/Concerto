@@ -6,10 +6,12 @@ import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 import top.gregtao.concerto.bridge.MinecraftClientBridge;
 import top.gregtao.concerto.core.Concerto;
+import top.gregtao.concerto.core.config.ClientConfig;
 import top.gregtao.concerto.core.player.MusicPlayer;
 import top.gregtao.concerto.core.player.MusicPlayerHandler;
 import top.gregtao.concerto.screen.ConcertoIndexScreen;
 import top.gregtao.concerto.screen.MusicPlayerScreen;
+import top.gregtao.concerto.screen.modern.ConcertoWorkspaceScreen;
 
 public class ConcertoHotkeys {
 
@@ -45,9 +47,25 @@ public class ConcertoHotkeys {
         ));
         bridge.registerEndOfTickListener(client -> {
             if (MAIN_PLAYLIST.consumeClick()) {
-                client.gui.setScreen(new MusicPlayerScreen(null));
+                if (ClientConfig.INSTANCE.options.modernUi) {
+                    client.gui.setScreen(new ConcertoWorkspaceScreen(ConcertoWorkspaceScreen.WorkspaceTab.NOW_PLAYING, null));
+                } else {
+                    ConcertoWorkspaceScreen.openLegacyWithPrompt(
+                            new MusicPlayerScreen(null),
+                            ConcertoWorkspaceScreen.WorkspaceTab.NOW_PLAYING,
+                            null
+                    );
+                }
             } else if (INDEX_SCREEN.consumeClick()) {
-                client.gui.setScreen(new ConcertoIndexScreen(null));
+                if (ClientConfig.INSTANCE.options.modernUi) {
+                    client.gui.setScreen(new ConcertoWorkspaceScreen(ConcertoWorkspaceScreen.WorkspaceTab.QUEUE, null));
+                } else {
+                    ConcertoWorkspaceScreen.openLegacyWithPrompt(
+                            new ConcertoIndexScreen(null),
+                            ConcertoWorkspaceScreen.WorkspaceTab.QUEUE,
+                            null
+                    );
+                }
             } else if (NEXT_MUSIC.consumeClick()) {
                 MusicPlayerHandler.INSTANCE.playNextAsync(1);
             } else if (PAUSE_RESUME.consumeClick()) {

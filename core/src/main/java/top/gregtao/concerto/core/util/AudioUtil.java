@@ -65,7 +65,13 @@ public class AudioUtil {
                     return artwork.getImageUrl();
                 } else {
                     byte[] imageData = artwork.getBinaryData();
+                    if (imageData == null || imageData.length == 0) {
+                        return null;
+                    }
                     String mimeType = artwork.getMimeType();
+                    if (mimeType == null || mimeType.isBlank()) {
+                        mimeType = "image/jpeg";
+                    }
                     String base64 = Base64.getEncoder().encodeToString(imageData);
                     return "data:" + mimeType + ";base64," + base64;
                 }

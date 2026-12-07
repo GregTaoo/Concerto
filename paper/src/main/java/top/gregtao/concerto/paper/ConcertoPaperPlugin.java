@@ -94,6 +94,7 @@ public class ConcertoPaperPlugin extends JavaPlugin implements Listener, PluginM
     public static void reload() {
         ServerConfig.INSTANCE.readOptions();
         ClientConfig.INSTANCE.options.kuGouMusicLite = ServerConfig.INSTANCE.options.kuGouMusicLite;
+        ClientConfig.INSTANCE.options.neteaseApiServer = ServerConfig.INSTANCE.options.neteaseApiServer;
         PresetPlaylistsConfig.PRESET_RADIOS.read();
         NeteaseCloudApiClient.INSTANCE.readCookie();
         QQMusicApiClient.INSTANCE.readCookie();

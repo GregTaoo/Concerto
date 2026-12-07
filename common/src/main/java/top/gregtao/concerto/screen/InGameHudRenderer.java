@@ -114,6 +114,10 @@ public class InGameHudRenderer {
     }
 
     public static void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
+        if (ClientConfig.INSTANCE.options.modernHud) {
+            top.gregtao.concerto.screen.modern.hud.ModernHudRenderer.render(context, mouseX, mouseY, delta, false);
+            return;
+        }
         Minecraft client = Minecraft.getInstance();
         if (MusicPlayer.INSTANCE.isPlaying()) {
 

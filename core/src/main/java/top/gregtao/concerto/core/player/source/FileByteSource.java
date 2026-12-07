@@ -2,24 +2,29 @@ package top.gregtao.concerto.core.player.source;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.nio.channels.FileChannel;
-import java.nio.file.StandardOpenOption;
+import java.io.RandomAccessFile;
 
+/**
+ * Uses {@link RandomAccessFile} instead of a {@code FileChannel}, whose reads
+ * close the whole channel when the reading thread is interrupted.
+ */
 public class FileByteSource implements AudioByteSource {
 
-    private final FileChannel channel;
+    private final RandomAccessFile file;
     private final long length;
 
     public FileByteSource(File file) throws IOException {
-        this.channel = FileChannel.open(file.toPath(), StandardOpenOption.READ);
-        this.length = this.channel.size();
+        this.file = new RandomAccessFile(file, "r");
+        this.length = this.file.length();
     }
 
     @Override
     public int read(long position, byte[] buffer, int offset, int length) throws IOException {
         if (position >= this.length) return -1;
-        return this.channel.read(ByteBuffer.wrap(buffer, offset, length), position);
+        synchronized (this.file) {
+            this.file.seek(position);
+            return this.file.read(buffer, offset, length);
+        }
     }
 
     @Override
@@ -44,6 +49,8 @@ public class FileByteSource implements AudioByteSource {
 
     @Override
     public void close() throws IOException {
-        this.channel.close();
+        synchronized (this.file) {
+            this.file.close();
+        }
     }
 }

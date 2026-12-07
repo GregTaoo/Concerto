@@ -86,6 +86,8 @@ jobs:
 
       - name: Build and Split Artifacts
         id: build-run
+        env:
+          CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
         run: |
           set -euo pipefail
           echo "Processing branch: ${{ matrix.branch }}"
@@ -141,6 +143,7 @@ jobs:
            1.21.11) GV_ARRAY='["1.21.11"]' ;;
            26.1.2) GV_ARRAY='["26.1.x"]' ;;
            26.2) GV_ARRAY='["26.2.x"]' ;;
+           26.3) GV_ARRAY='["26.3.x"]' ;;
            *) GV_ARRAY='[]' ;;
           esac
 
@@ -154,7 +157,19 @@ jobs:
            1.21.11) CF_MINECRAFT_VERSION=14406 ;;
            26.1.2) CF_MINECRAFT_VERSION=16082 ;;
            26.2) CF_MINECRAFT_VERSION=16498 ;;
-           *) echo "Unsupported CurseForge Minecraft version: $MC_VER" >&2; exit 1 ;;
+           *)
+            # Look up newer versions by name among the Minecraft version types
+            CF_API=https://minecraft.curseforge.com/api/game
+            CF_TYPES=$(curl -fsS -H "X-Api-Token: $CURSEFORGE_API_TOKEN" "$CF_API/version-types")
+            CF_VERSIONS=$(curl -fsS -H "X-Api-Token: $CURSEFORGE_API_TOKEN" "$CF_API/versions")
+            CF_MINECRAFT_VERSION=$(jq -n -r --arg v "$MC_VER" --argjson types "$CF_TYPES" --argjson versions "$CF_VERSIONS" '
+              [$types[] | select(.slug | startswith("minecraft-")) | .id] as $ids
+              | [$versions[] | select(.name == $v and (.gameVersionTypeID as $t | $ids | index($t)))] | .[0].id // empty')
+            if [ -z "$CF_MINECRAFT_VERSION" ]; then
+             echo "Unsupported CurseForge Minecraft version: $MC_VER" >&2; exit 1
+            fi
+            echo "Resolved CurseForge Minecraft $MC_VER to version ID $CF_MINECRAFT_VERSION"
+            ;;
           esac
           
           # 判断 Loader 类型并写入专属的 GITHUB_OUTPUT

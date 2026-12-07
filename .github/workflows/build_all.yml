@@ -160,11 +160,12 @@ jobs:
            *)
             # Look up newer versions by name among the Minecraft version types
             CF_API=https://minecraft.curseforge.com/api/game
-            CF_TYPES=$(curl -fsS -H "X-Api-Token: $CURSEFORGE_API_TOKEN" "$CF_API/version-types")
-            CF_VERSIONS=$(curl -fsS -H "X-Api-Token: $CURSEFORGE_API_TOKEN" "$CF_API/versions")
-            CF_MINECRAFT_VERSION=$(jq -n -r --arg v "$MC_VER" --argjson types "$CF_TYPES" --argjson versions "$CF_VERSIONS" '
-              [$types[] | select(.slug | startswith("minecraft-")) | .id] as $ids
-              | [$versions[] | select(.name == $v and (.gameVersionTypeID as $t | $ids | index($t)))] | .[0].id // empty')
+            # The version list is too large to pass to jq as an argument, so go through files
+            curl -fsS -H "X-Api-Token: $CURSEFORGE_API_TOKEN" -o "$RUNNER_TEMP/cf-types.json" "$CF_API/version-types"
+            curl -fsS -H "X-Api-Token: $CURSEFORGE_API_TOKEN" -o "$RUNNER_TEMP/cf-versions.json" "$CF_API/versions"
+            CF_MINECRAFT_VERSION=$(jq -n -r --arg v "$MC_VER" --slurpfile types "$RUNNER_TEMP/cf-types.json" --slurpfile versions "$RUNNER_TEMP/cf-versions.json" '
+              [$types[0][] | select(.slug | startswith("minecraft-")) | .id] as $ids
+              | [$versions[0][] | select(.name == $v and (.gameVersionTypeID as $t | $ids | index($t)))] | .[0].id // empty')
             if [ -z "$CF_MINECRAFT_VERSION" ]; then
              echo "Unsupported CurseForge Minecraft version: $MC_VER" >&2; exit 1
             fi

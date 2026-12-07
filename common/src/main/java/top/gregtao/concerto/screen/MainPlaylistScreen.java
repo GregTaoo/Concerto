@@ -13,7 +13,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
-import org.lwjgl.glfw.GLFW;
 import top.gregtao.concerto.core.enums.OrderType;
 import top.gregtao.concerto.core.event.ConcertoEvents;
 import top.gregtao.concerto.core.event.Event;
@@ -188,7 +187,7 @@ public class MainPlaylistScreen extends ApplyDraggedFileScreen {
         if (super.keyPressed(event)) {
             return true;
         }
-        if (event.key() == GLFW.GLFW_KEY_ENTER && this.searchBox.isHoveredOrFocused()) {
+        if (event.isConfirmation() && this.searchBox.isHoveredOrFocused()) {
             this.toggleSearch();
             return true;
         }

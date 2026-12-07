@@ -6,7 +6,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
+import com.mojang.blaze3d.Blaze3D;
+import java.net.URI;
 import org.jetbrains.annotations.NotNull;
 
 public class AcknowledgmentScreen extends ConcertoScreen {
@@ -19,17 +20,17 @@ public class AcknowledgmentScreen extends ConcertoScreen {
     protected void init() {
         super.init();
         this.addRenderableWidget(Button.builder(Component.translatable("concerto.donate.afdian"),
-                button -> Util.getPlatform().openUri("https://afdian.com/a/gregtao")
-        ).pos(this.width / 2 - 75, 40).size(150, 20).build());
+                button -> Blaze3D.openUri(URI.create("https://afdian.com/a/gregtao")
+        )).pos(this.width / 2 - 75, 40).size(150, 20).build());
         this.addRenderableWidget(Button.builder(Component.translatable("concerto.donate.bilibili"),
-                button -> Util.getPlatform().openUri("https://space.bilibili.com/491552285")
-        ).pos(this.width / 2 - 75, 65).size(150, 20).build());
+                button -> Blaze3D.openUri(URI.create("https://space.bilibili.com/491552285")
+        )).pos(this.width / 2 - 75, 65).size(150, 20).build());
         this.addRenderableWidget(Button.builder(Component.translatable("concerto.donate.ko-fi"),
-                button -> Util.getPlatform().openUri("https://ko-fi.com/gregtao")
-        ).pos(this.width / 2 - 75, 90).size(150, 20).build());
+                button -> Blaze3D.openUri(URI.create("https://ko-fi.com/gregtao")
+        )).pos(this.width / 2 - 75, 90).size(150, 20).build());
         this.addRenderableWidget(Button.builder(Component.translatable("concerto.donate.supporters"),
-                button -> Util.getPlatform().openUri("https://github.com/GregTaoo/Concerto/blob/dev/supporters.md")
-        ).pos(this.width / 2 - 75, 115).size(150, 20).build());
+                button -> Blaze3D.openUri(URI.create("https://github.com/GregTaoo/Concerto/blob/dev/supporters.md")
+        )).pos(this.width / 2 - 75, 115).size(150, 20).build());
     }
 
     @Override

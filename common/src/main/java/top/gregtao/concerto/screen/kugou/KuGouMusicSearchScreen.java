@@ -10,7 +10,6 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
-import org.lwjgl.glfw.GLFW;
 import top.gregtao.concerto.ConcertoClient;
 import top.gregtao.concerto.core.api.WithMetaData;
 import top.gregtao.concerto.core.enums.SearchType;
@@ -239,7 +238,7 @@ public class KuGouMusicSearchScreen extends PageScreen {
         if (super.keyPressed(event)) {
             return true;
         }
-        if (event.key() == GLFW.GLFW_KEY_ENTER && this.searchBox.isHoveredOrFocused()) {
+        if (event.isConfirmation() && this.searchBox.isHoveredOrFocused()) {
             this.toggleSearch();
             return true;
         }

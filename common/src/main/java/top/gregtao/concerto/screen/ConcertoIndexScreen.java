@@ -1,7 +1,8 @@
 package top.gregtao.concerto.screen;
 
 import net.minecraft.server.permissions.Permissions;
-import net.minecraft.util.Util;
+import com.mojang.blaze3d.Blaze3D;
+import java.net.URI;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -79,7 +80,7 @@ public class ConcertoIndexScreen extends ConcertoScreen {
         int reportWidth = this.font.width(reportBugs);
         this.addRenderableWidget(new PlainTextButton(this.contentX + this.contentWidth - reportWidth, this.height - 14,
                 reportWidth, this.font.lineHeight, reportBugs,
-                button -> Util.getPlatform().openUri("https://github.com/GregTaoo/Concerto/issues"), this.font));
+                button -> Blaze3D.openUri(URI.create("https://github.com/GregTaoo/Concerto/issues")), this.font));
 
         if (this.minecraft != null && MusicRoom.clientGetState() == MusicRoom.ClientState.MUSIC_ROOM) {
             String uuid = MusicRoom.CLIENT_ROOM.uuid.toString();

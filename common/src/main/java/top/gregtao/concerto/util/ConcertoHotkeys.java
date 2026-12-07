@@ -3,7 +3,6 @@ package top.gregtao.concerto.util;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 import top.gregtao.concerto.bridge.MinecraftClientBridge;
 import top.gregtao.concerto.core.Concerto;
 import top.gregtao.concerto.core.player.MusicPlayer;
@@ -21,26 +20,26 @@ public class ConcertoHotkeys {
     public static void register(MinecraftClientBridge bridge) {
         MAIN_PLAYLIST = bridge.registerKeyMapping(new KeyMapping(
                 "concerto.hotkey.main_music_list",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_U,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_U,
                 CATEGORY
         ));
         INDEX_SCREEN = bridge.registerKeyMapping(new KeyMapping(
                 "concerto.hotkey.index",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_I,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_I,
                 CATEGORY
         ));
         NEXT_MUSIC = bridge.registerKeyMapping(new KeyMapping(
                 "concerto.screen.next",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_N,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_N,
                 CATEGORY
         ));
         PAUSE_RESUME = bridge.registerKeyMapping(new KeyMapping(
                 "concerto.screen.pause_resume",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_P,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_P,
                 CATEGORY
         ));
         bridge.registerEndOfTickListener(client -> {

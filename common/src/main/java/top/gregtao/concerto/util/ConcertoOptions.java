@@ -388,13 +388,13 @@ public class ConcertoOptions {
 
         @Override
         public void readOptions() {
-            this.option.set(Math.clamp(this.reader.get(), this.min, this.max));
+            this.option.set(Mth.clamp(this.reader.get(), this.min, this.max));
         }
 
         @Override
         public void writeOptions() {
             if (!ConcertoOptions.this.canUpdate) return;
-            this.writer.accept(Math.clamp(this.option.get(), this.min, this.max));
+            this.writer.accept(Mth.clamp(this.option.get(), this.min, this.max));
         }
 
         @Override

@@ -60,6 +60,9 @@ public class MainPlaylistScreen extends ApplyDraggedFileScreen {
 
         // Registered before the playlist widget so the pop-up slider gets clicks
         // in the area where it overlaps the list
+        this.volumeControl = new VolumeControlWidget(this.font, this.standardContentRight() - ICON_BUTTON_W,
+                this.standardBottomActionY(), ICON_BUTTON_W, 20);
+        this.addWidget(this.volumeControl);
         this.addWidget(this.widget);
 
         int searchX = this.standardContentX();
@@ -98,7 +101,8 @@ public class MainPlaylistScreen extends ApplyDraggedFileScreen {
                 if (MusicRoom.clientGetState() == MusicRoom.ClientState.MUSIC_AGENT) {
                     ServerMusicAgentManager.clientAddMusic(entry.item.music());
                 } else {
-                    MusicPlayerHandler.INSTANCE.addMusicHereAsync(entry.item.music(), true);
+                    // The entry is already in the main playlist: jump to it instead of inserting a copy
+                    MusicPlayerHandler.INSTANCE.setCurrentIndex(entry.item.index());
                 }
             }
         }).pos(x, y).size(wideButtonW, 20).build();
@@ -128,10 +132,6 @@ public class MainPlaylistScreen extends ApplyDraggedFileScreen {
             Minecraft.getInstance().gui.setScreen(null);
         }).pos(x, y).size(clearButtonW, 20).build();
         this.addRenderableWidget(this.clearButton);
-        x += clearButtonW + STANDARD_ACTION_GAP;
-
-        this.volumeControl = new VolumeControlWidget(this.font, x, y, ICON_BUTTON_W, 20);
-        this.addWidget(this.volumeControl);
 
         this.listSubscription = ConcertoEvents.ON_MUSIC_LIST_UPDATE.subscribe(this::toggleSearch);
         this.musicSubscription = ConcertoEvents.ON_NEW_MUSIC_STARTED.subscribe(
@@ -152,7 +152,7 @@ public class MainPlaylistScreen extends ApplyDraggedFileScreen {
         this.clearButton.active = PlayerPermissions.canModifyMusicList();
         this.infoButton.active = this.widget.getSelected() != null;
         this.playButton.active = (MusicRoom.clientGetState() == MusicRoom.ClientState.MUSIC_AGENT
-                || PlayerPermissions.canModifyMusicList()) && this.widget.getSelected() != null;
+                || PlayerPermissions.canChangeMusicIndex()) && this.widget.getSelected() != null;
         this.playButton.setMessage(playActionLabel());
         this.pauseButton.setMessage(this.pauseLabel());
     }

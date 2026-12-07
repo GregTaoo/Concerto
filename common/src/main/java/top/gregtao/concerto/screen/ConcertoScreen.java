@@ -103,7 +103,8 @@ public class ConcertoScreen extends Screen {
 
     @Override
     public void onClose() {
-        super.onClose();
+        // Don't call Screen#onClose: it sets the screen to null first, which grabs
+        // the mouse in-game and recenters the cursor before the parent reopens
         Minecraft.getInstance().gui.setScreen(this.parent);
     }
 

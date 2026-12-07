@@ -3,14 +3,12 @@ package top.gregtao.concerto.core.player.source;
 import top.gregtao.concerto.core.Concerto;
 
 import java.io.IOException;
+import java.io.RandomAccessFile;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
-import java.nio.ByteBuffer;
-import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
@@ -25,6 +23,11 @@ import java.util.function.Supplier;
  * a condition until the region they need has been written. Expired CDN URLs are
  * re-resolved through {@code urlRefresher} and the download resumes with an HTTP
  * Range request.
+ *
+ * The spool file is accessed through {@link RandomAccessFile} rather than a
+ * {@code FileChannel}: an interrupted reader thread (e.g. a decoder being torn
+ * down) would otherwise close the shared channel and every later download
+ * write would fail with a {@code ClosedChannelException}.
  */
 public class BufferedHttpByteSource implements AudioByteSource {
 
@@ -38,7 +41,8 @@ public class BufferedHttpByteSource implements AudioByteSource {
     private final Map<String, String> requestHeaders;
 
     private final Path tempFile;
-    private final FileChannel channel;
+    private final RandomAccessFile writer;
+    private final RandomAccessFile reader;
     private final Thread downloadThread;
 
     private final ReentrantLock lock = new ReentrantLock();
@@ -63,8 +67,8 @@ public class BufferedHttpByteSource implements AudioByteSource {
         this.requestHeaders = Map.copyOf(requestHeaders);
         Files.createDirectories(TEMP_DIR);
         this.tempFile = Files.createTempFile(TEMP_DIR, "stream-", ".tmp");
-        this.channel = FileChannel.open(this.tempFile,
-                StandardOpenOption.READ, StandardOpenOption.WRITE);
+        this.writer = new RandomAccessFile(this.tempFile.toFile(), "rw");
+        this.reader = new RandomAccessFile(this.tempFile.toFile(), "r");
         this.downloadThread = new Thread(this::runDownload, "Concerto-Download");
         this.downloadThread.setDaemon(true);
         this.downloadThread.start();
@@ -122,7 +126,8 @@ public class BufferedHttpByteSource implements AudioByteSource {
                             } finally {
                                 this.lock.unlock();
                             }
-                            this.channel.write(ByteBuffer.wrap(buffer, 0, read), writeAt);
+                            this.writer.seek(writeAt);
+                            this.writer.write(buffer, 0, read);
                             retries = 0;
                             this.lock.lock();
                             try {
@@ -299,7 +304,10 @@ public class BufferedHttpByteSource implements AudioByteSource {
         } finally {
             this.lock.unlock();
         }
-        return this.channel.read(ByteBuffer.wrap(buffer, offset, count), position);
+        synchronized (this.reader) {
+            this.reader.seek(position);
+            return this.reader.read(buffer, offset, count);
+        }
     }
 
     @Override
@@ -399,12 +407,15 @@ public class BufferedHttpByteSource implements AudioByteSource {
             this.lock.unlock();
         }
         this.downloadThread.interrupt();
-        this.channel.close();
         try {
             this.downloadThread.join(1000);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
+        synchronized (this.reader) {
+            this.reader.close();
+        }
+        this.writer.close();
         try {
             Files.deleteIfExists(this.tempFile);
         } catch (IOException e) {

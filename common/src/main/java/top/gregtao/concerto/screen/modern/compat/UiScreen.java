@@ -109,7 +109,7 @@ public abstract class UiScreen extends Screen {
 
     @Override
     public boolean keyPressed(@NotNull KeyEvent event) {
-        if (this.onKeyPress(event.key(), event.scancode(), event.modifiers())) return true;
+        if (this.onKeyPress(event.key(), 0, event.modifiers())) return true;
         return super.keyPressed(event);
     }
 }

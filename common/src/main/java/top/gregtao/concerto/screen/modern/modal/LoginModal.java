@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import top.gregtao.concerto.ConcertoClient;
 import top.gregtao.concerto.core.http.HttpApiClient;
 import top.gregtao.concerto.core.http.kugou.KuGouMusicApiClient;
@@ -453,11 +453,11 @@ public class LoginModal implements WorkspacePane {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+        if (keyCode == InputConstants.KEY_ESCAPE) {
             this.host.closeModal();
             return true;
         }
-        if ((keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) && !this.isQrMethod(this.activeMethod)) {
+        if ((keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER) && !this.isQrMethod(this.activeMethod)) {
             this.submitForm();
             return true;
         }

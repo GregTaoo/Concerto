@@ -3,7 +3,7 @@ package top.gregtao.concerto.screen.modern.pane;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import top.gregtao.concerto.core.api.UnsafeMusicException;
 import top.gregtao.concerto.core.config.ClientConfig;
 import top.gregtao.concerto.core.music.*;
@@ -226,7 +226,7 @@ public class ImportPane implements WorkspacePane {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if ((keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER)
+        if ((keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER)
                 && ((this.mainInput != null && this.mainInput.isFocused())
                 || (this.pageInput != null && this.pageInput.isFocused()))) {
             this.submit();

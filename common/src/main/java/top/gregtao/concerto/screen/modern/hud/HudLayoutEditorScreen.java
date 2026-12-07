@@ -4,7 +4,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import top.gregtao.concerto.core.config.ClientConfig;
 import top.gregtao.concerto.core.util.Pair;
 import top.gregtao.concerto.screen.modern.compat.UiGraphics;
@@ -230,7 +230,7 @@ public class HudLayoutEditorScreen extends UiScreen {
 
     @Override
     protected boolean onKeyPress(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+        if (keyCode == InputConstants.KEY_ESCAPE) {
             ClientConfig.INSTANCE.writeOptions();
             this.onClose();
             return true;
@@ -238,10 +238,10 @@ public class HudLayoutEditorScreen extends UiScreen {
         int step = isShiftDown() ? 5 : 1;
         UiRect cur = this.selected == Module.CARD ? this.cardRect : this.lyricsRect;
         return switch (keyCode) {
-            case GLFW.GLFW_KEY_LEFT -> { this.applyPosition(this.selected, cur.x() - step, cur.y(), cur.w(), cur.h(), false); yield true; }
-            case GLFW.GLFW_KEY_RIGHT -> { this.applyPosition(this.selected, cur.x() + step, cur.y(), cur.w(), cur.h(), false); yield true; }
-            case GLFW.GLFW_KEY_UP -> { this.applyPosition(this.selected, cur.x(), cur.y() - step, cur.w(), cur.h(), false); yield true; }
-            case GLFW.GLFW_KEY_DOWN -> { this.applyPosition(this.selected, cur.x(), cur.y() + step, cur.w(), cur.h(), false); yield true; }
+            case InputConstants.KEY_LEFT -> { this.applyPosition(this.selected, cur.x() - step, cur.y(), cur.w(), cur.h(), false); yield true; }
+            case InputConstants.KEY_RIGHT -> { this.applyPosition(this.selected, cur.x() + step, cur.y(), cur.w(), cur.h(), false); yield true; }
+            case InputConstants.KEY_UP -> { this.applyPosition(this.selected, cur.x(), cur.y() - step, cur.w(), cur.h(), false); yield true; }
+            case InputConstants.KEY_DOWN -> { this.applyPosition(this.selected, cur.x(), cur.y() + step, cur.w(), cur.h(), false); yield true; }
             default -> false;
         };
     }

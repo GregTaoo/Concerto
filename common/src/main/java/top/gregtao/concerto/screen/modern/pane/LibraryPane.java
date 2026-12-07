@@ -4,7 +4,7 @@ import com.google.gson.JsonElement;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import top.gregtao.concerto.ConcertoClient;
 import top.gregtao.concerto.core.api.WithMetaData;
 import top.gregtao.concerto.core.config.ClientConfig;
@@ -693,12 +693,12 @@ public class LibraryPane implements WorkspacePane {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE && this.previewPlaylist != null) {
+        if (keyCode == InputConstants.KEY_ESCAPE && this.previewPlaylist != null) {
             this.previewPlaylist = null;
             this.scrollbar.reset();
             return true;
         }
-        if ((keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER)
+        if ((keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER)
                 && this.previewPlaylist == null
                 && this.source != OnlineSource.LOCAL
                 && this.subMode == SubMode.SEARCH

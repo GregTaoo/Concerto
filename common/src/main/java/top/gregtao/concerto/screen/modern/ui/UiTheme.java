@@ -10,7 +10,7 @@ public final class UiTheme {
     private UiTheme() {}
 
     // Neutral translucent washes over Minecraft's native blurred background
-    public static final int SCRIM = 0x24000000;
+    public static final int SCRIM = 0x70000000;
     public static final int BAR_BG = 0x66000000;
     public static final int SURFACE_SUBTLE = 0x36000000;
     public static final int SURFACE_INPUT = 0x60000000;
@@ -42,7 +42,7 @@ public final class UiTheme {
     // Typography
     public static final int TEXT_PRIMARY = 0xFFFFFFFF;
     public static final int TEXT_SECONDARY = 0xFFC6C6C6;
-    public static final int TEXT_MUTED = 0xFF8A8A8A;
+    public static final int TEXT_MUTED = 0xFFA8A8A8;
     public static final int TEXT_DISABLED = 0xFF606060;
 
     // Progress & Spectrum

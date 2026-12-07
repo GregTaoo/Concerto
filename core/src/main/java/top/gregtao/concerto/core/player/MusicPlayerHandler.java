@@ -174,8 +174,9 @@ public class MusicPlayerHandler {
     }
 
     public boolean addMusic(Music music, boolean skip) {
+        // Load outside the state lock: the render thread reads the state every frame
+        if (!music.isLoaded()) music.load();
         this.getState().set((state) -> {
-            if (!music.isLoaded()) music.load();
             UUID added = state.musicList.addLast(music);
             if (skip) state.setCurrentIndex(added, this.historyLimit());
             return state;
@@ -195,12 +196,18 @@ public class MusicPlayerHandler {
 
     public boolean addMusic(List<Music> musics, boolean skip) {
         if (skip) this.forcePaused = false;
+        // Loading metadata can take seconds for large folders. Doing it inside the
+        // state lock froze the render thread, which reads the state every frame, so
+        // list the tracks first (they show as loading) and fill them in afterwards.
+        // The track that starts playing needs its metadata up front.
+        if (skip && !musics.isEmpty() && !musics.get(0).isLoaded()) musics.get(0).load();
         this.getState().set((state) -> {
-            loadInThreadPool(musics);
             List<UUID> ids = state.musicList.addAllLast(musics);
             if (skip && !ids.isEmpty()) state.setCurrentIndex(ids.get(0), this.historyLimit());
             return state;
         }, skip ? List.of(MusicPlayerState.MUSIC_LIST, MusicPlayerState.CURRENT_INDEX, MusicPlayerState.PLAYBACK_HISTORY) : List.of(MusicPlayerState.MUSIC_LIST));
+        this.writeConfig();
+        loadInThreadPool(musics);
         this.writeConfig();
 
         return true;

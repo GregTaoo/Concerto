@@ -311,6 +311,7 @@ public class MusicRoom {
                         });
                         ROOMS.remove(uuid);
                     } else {
+                        bridge.sendRoomCommand(sender, Command.QUIT, uuid.toString());
                         bridge.sendMessage(sender, "concerto.room.remove.fail");
                     }
                 }
@@ -326,6 +327,7 @@ public class MusicRoom {
                             bridge.sendMessage(sender, "concerto.room.quit", uuid.toString());
                         }
                     } else {
+                        bridge.sendRoomCommand(sender, Command.QUIT, uuid.toString());
                         bridge.sendMessage(sender, "concerto.room.quit.fail");
                     }
                 }
@@ -448,6 +450,13 @@ public class MusicRoom {
         MusicRoom room = CLIENT_ROOM;
         if (room == null) return;
         bridge.sendRoomCommand(room.uuid.toString(), Command.QUIT, "");
+    }
+
+    public static void clientForceDetach() {
+        if (CLIENT_ROOM != null) {
+            CLIENT_ROOM = null;
+            MusicPlayerHandler.INSTANCE.restoreLocalPlaybackPaused();
+        }
     }
 
     public static void clientSetOp(String target, ClientNetworkBridge bridge) {

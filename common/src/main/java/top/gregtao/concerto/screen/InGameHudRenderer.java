@@ -176,7 +176,8 @@ public class InGameHudRenderer {
                             pos.x, pos.y, context, client.font, (int) config.timeProgressTextColor.getNumber());
                     int blankWidth = client.font.width("                              "); // 兼容不同字体
                     int timeWidth = (text3Width - blankWidth) / 2;
-                    if (MusicPlayer.INSTANCE.currentMeta != null && MusicPlayer.INSTANCE.currentMeta.getDuration() != null) {
+                    // Effective duration falls back to the seek index when the metadata has none
+                    if (MusicPlayer.INSTANCE.getEffectiveDurationMillis() > 0) {
                         int x;
                         switch (options.timeProgressAlignment) {
                             case LEFT -> x = pos.x + timeWidth + 9;

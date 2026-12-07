@@ -1,5 +1,7 @@
 package top.gregtao.concerto.core.util;
 
+import org.jaudiotagger.audio.AudioFileIO;
+import org.jaudiotagger.audio.AudioHeader;
 import org.jaudiotagger.audio.mp3.MP3AudioHeader;
 import org.jaudiotagger.audio.mp3.MP3File;
 import org.kc7bfi.jflac.FLACDecoder;
@@ -53,16 +55,38 @@ public final class AudioDurationUtil {
                 Concerto.getLogger().warn("Problem getting the duration of {}", file.getAbsolutePath());
             }
         } else if ("flac".equals(extension)) {
-            try {
-                FLACDecoder decoder = new FLACDecoder(new RandomFileInputStream(file));
-                StreamInfo streamInfo = decoder.readStreamInfo();
-                if (streamInfo != null && streamInfo.getSampleRate() > 0) {
-                    milliseconds = streamInfo.getTotalSamples() / streamInfo.getSampleRate() * 1000;
-                }
-            } catch (Exception e) {
-                milliseconds = -1;
-            }
+            milliseconds = flacDuration(file);
+        }
+        if (milliseconds <= 0) {
+            // Formats without a dedicated probe (m4a, aiff, ...) and files whose
+            // extension does not match their content (e.g. FLAC named .mp3)
+            milliseconds = genericDuration(file);
+        }
+        if (milliseconds <= 0 && !"flac".equals(extension)) {
+            milliseconds = flacDuration(file);
         }
         return milliseconds <= 0 ? -1 : milliseconds;
+    }
+
+    private static long flacDuration(File file) {
+        try (RandomFileInputStream input = new RandomFileInputStream(file)) {
+            StreamInfo streamInfo = new FLACDecoder(input).readStreamInfo();
+            if (streamInfo != null && streamInfo.getSampleRate() > 0) {
+                return streamInfo.getTotalSamples() * 1000L / streamInfo.getSampleRate();
+            }
+        } catch (Exception ignored) {
+        }
+        return -1;
+    }
+
+    private static long genericDuration(File file) {
+        try {
+            AudioHeader header = AudioFileIO.read(file).getAudioHeader();
+            if (header != null) {
+                return Math.round(header.getPreciseTrackLength() * 1000);
+            }
+        } catch (Exception ignored) {
+        }
+        return -1;
     }
 }

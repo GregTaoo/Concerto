@@ -167,6 +167,21 @@ public class URLImageWidget implements Renderable, LayoutElement, AutoCloseable 
     }
 
     public static BufferedImage readImageFromUrl(String url) throws IOException {
+        if (url.regionMatches(true, 0, "data:", 0, 5)) {
+            // Embedded artwork of local files; java.net.URL has no data: handler
+            int comma = url.indexOf(',');
+            if (comma < 0 || !url.substring(0, comma).endsWith(";base64")) {
+                throw new IOException("Unsupported data URL");
+            }
+            try {
+                BufferedImage image = ImageIO.read(new ByteArrayInputStream(
+                        java.util.Base64.getMimeDecoder().decode(url.substring(comma + 1))));
+                if (image == null) throw new IOException("Unsupported embedded image format");
+                return image;
+            } catch (IllegalArgumentException e) {
+                throw new IOException("Malformed data URL", e);
+            }
+        }
         for (int i = 0; i < 5; ++i) {
             try {
                 return ImageIO.read(URI.create(url).toURL());

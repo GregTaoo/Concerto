@@ -6,23 +6,34 @@ import org.jaudiotagger.tag.KeyNotFoundException;
 import org.jaudiotagger.tag.Tag;
 import org.jaudiotagger.tag.images.Artwork;
 
-import java.util.ArrayList;
 import java.util.Base64;
-import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 public class AudioUtil {
     public static String getLocalAudioAuthors(AudioFile file) {
         try {
             Tag tag = file.getTagAndConvertOrCreateDefault();
-            List<String> list = new ArrayList<>();
-            list.add(getTagValueOrElse(tag, FieldKey.ARTISTS, ""));
-            list.add(getTagValueOrElse(tag, FieldKey.ARTIST, ""));
-            list.add(getTagValueOrElse(tag, FieldKey.ORIGINAL_ARTIST, ""));
-            list.add(getTagValueOrElse(tag, FieldKey.ALBUM_ARTISTS, ""));
-            list.add(getTagValueOrElse(tag, FieldKey.ALBUM_ARTIST, ""));
-            return String.join(", ", list.stream().filter(s -> !s.isEmpty()).toList());
+            // Album artists only stand in for a missing track artist; listing
+            // both duplicated names such as "A, A"
+            Set<String> authors = new LinkedHashSet<>();
+            addArtists(authors, getTagValueOrElse(tag, FieldKey.ARTISTS, ""));
+            addArtists(authors, getTagValueOrElse(tag, FieldKey.ARTIST, ""));
+            addArtists(authors, getTagValueOrElse(tag, FieldKey.ORIGINAL_ARTIST, ""));
+            if (authors.isEmpty()) {
+                addArtists(authors, getTagValueOrElse(tag, FieldKey.ALBUM_ARTISTS, ""));
+                addArtists(authors, getTagValueOrElse(tag, FieldKey.ALBUM_ARTIST, ""));
+            }
+            return String.join(", ", authors);
         } catch (Exception e) {
             return "";
+        }
+    }
+
+    private static void addArtists(Set<String> authors, String value) {
+        for (String artist : value.split("[;\u0000]")) {
+            String trimmed = artist.trim();
+            if (!trimmed.isEmpty()) authors.add(trimmed);
         }
     }
 

@@ -11,10 +11,12 @@ public class ClientConfig extends ConfigFile {
     public ClientConfigOptions options = new ClientConfigOptions();
 
     public PositionXYSupplier
-            lyricsPosSupplier, subLyricsPosSupplier, musicDetailsPosSupplier, timeProgressPosSupplier, coverImgPosSupplier;
+            lyricsPosSupplier, subLyricsPosSupplier, musicDetailsPosSupplier, timeProgressPosSupplier, coverImgPosSupplier,
+            modernHudCardPosSupplier, modernHudLyricsPosSupplier;
 
     public HexSupplier
-            lyricsColor, subLyricsColor, musicDetailsColor, timeProgressTextColor, timeProgressColor, timeProgressBgColor;
+            lyricsColor, subLyricsColor, musicDetailsColor, timeProgressTextColor, timeProgressColor, timeProgressBgColor,
+            modernHudBgColor, modernHudAccentColor, modernLyricsColor, modernSubLyricsColor;
 
     public ClientConfig() {
         super("Concerto/client_config.json");
@@ -38,6 +40,8 @@ public class ClientConfig extends ConfigFile {
         this.musicDetailsPosSupplier = new PositionXYSupplier(this.options.musicDetailsPosition);
         this.timeProgressPosSupplier = new PositionXYSupplier(this.options.timeProgressPosition);
         this.coverImgPosSupplier = new PositionXYSupplier(this.options.coverImgPosition);
+        this.modernHudCardPosSupplier = new PositionXYSupplier(this.options.modernHudCardPosition);
+        this.modernHudLyricsPosSupplier = new PositionXYSupplier(this.options.modernHudLyricsPosition);
 
         this.lyricsColor = new HexSupplier(this.options.lyricsColor);
         this.subLyricsColor = new HexSupplier(this.options.subLyricsColor);
@@ -45,6 +49,10 @@ public class ClientConfig extends ConfigFile {
         this.timeProgressTextColor = new HexSupplier(this.options.timeProgressTextColor);
         this.timeProgressColor = new HexSupplier(this.options.timeProgressColor);
         this.timeProgressBgColor = new HexSupplier(this.options.timeProgressBgColor);
+        this.modernHudBgColor = new HexSupplier(this.options.modernHudBgColor);
+        this.modernHudAccentColor = new HexSupplier(this.options.modernHudAccentColor);
+        this.modernLyricsColor = new HexSupplier(this.options.modernLyricsColor);
+        this.modernSubLyricsColor = new HexSupplier(this.options.modernSubLyricsColor);
     }
 
     public void writeOptions() {
@@ -118,6 +126,26 @@ public class ClientConfig extends ConfigFile {
 
         // 是否自动领取酷狗每日VIP
         public boolean autoGetKuGouDailyVIP = false;
+
+        // 自定义网易云音乐 API 服务器地址（兼容 neteasecloudmusicapienhanced/api-enhanced），留空则直连官方接口
+        public String neteaseApiServer = "";
+
+        // 现代极简统一工作台界面与 Modern HUD 配置（与经典配色完全独立）
+        public boolean modernUi = false;
+        public boolean modernHud = false;
+        public ModernHudStyle modernHudStyle = ModernHudStyle.COMPACT;
+        public String modernHudCardPosition = "1.0-6,0.0+6";
+        public String modernHudLyricsPosition = "0.5,1.0-48";
+        public boolean modernHudLyricsBackground = false;
+        public String modernHudBgColor = "#48000000";
+        public String modernHudAccentColor = "#ccffffff";
+        public String modernLyricsColor = "#fff5f5f5";
+        public String modernSubLyricsColor = "#bbcccccc";
+    }
+
+    public enum ModernHudStyle {
+        COMPACT,
+        FANCY
     }
 
     public enum PlaybackBackend {

@@ -27,6 +27,20 @@ public class ConcertoOptions {
         this.config = config;
 
         this.updaters.add(new SingleBooleanOption(
+                "modernUi",
+                Component.translatable("concerto.options.modernUi.tooltip"),
+                value -> this.config.options.modernUi = value,
+                () -> this.config.options.modernUi
+        ));
+
+        this.updaters.add(new SingleBooleanOption(
+                "modernHud",
+                Component.translatable("concerto.options.modernHud.tooltip"),
+                value -> this.config.options.modernHud = value,
+                () -> this.config.options.modernHud
+        ));
+
+        this.updaters.add(new SingleBooleanOption(
                 "confirmAfterReceived",
                 value -> this.config.options.confirmAfterReceived = value,
                 () -> this.config.options.confirmAfterReceived

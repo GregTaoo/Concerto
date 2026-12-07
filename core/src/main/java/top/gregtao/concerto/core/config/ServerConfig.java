@@ -31,5 +31,6 @@ public class ServerConfig extends ConfigFile {
         public int musicAgentAddTimeLimit = 60;
         public boolean musicAgentUseShared = true;
         public boolean kuGouMusicLite = false;
+        public String neteaseApiServer = "";
     }
 }

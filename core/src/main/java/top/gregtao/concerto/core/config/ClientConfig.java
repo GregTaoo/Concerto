@@ -118,6 +118,9 @@ public class ClientConfig extends ConfigFile {
 
         // 是否自动领取酷狗每日VIP
         public boolean autoGetKuGouDailyVIP = false;
+
+        // 自定义网易云音乐 API 服务器地址（兼容 neteasecloudmusicapienhanced/api-enhanced），留空则直连官方接口
+        public String neteaseApiServer = "";
     }
 
     public enum PlaybackBackend {

@@ -1,25 +1,23 @@
 package top.gregtao.concerto.core.http.netease;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import top.gregtao.concerto.core.Concerto;
 import top.gregtao.concerto.core.config.ClientConfig;
 import top.gregtao.concerto.core.enums.SearchType;
 import top.gregtao.concerto.core.enums.Sources;
 import top.gregtao.concerto.core.http.HttpApiClient;
-import top.gregtao.concerto.core.http.HttpRequestBuilder;
 import top.gregtao.concerto.core.music.Music;
 import top.gregtao.concerto.core.music.NeteaseCloudMusic;
 import top.gregtao.concerto.core.music.list.FixedPlaylist;
 import top.gregtao.concerto.core.music.list.NeteaseCloudPlaylist;
 import top.gregtao.concerto.core.music.meta.music.TimelessMusicMetaData;
 import top.gregtao.concerto.core.music.meta.music.list.PlaylistMetaData;
-import top.gregtao.concerto.core.util.HashUtil;
 import top.gregtao.concerto.core.util.JsonUtil;
 import top.gregtao.concerto.core.util.MathUtil;
 import top.gregtao.concerto.core.util.Pair;
 
-import java.net.http.HttpResponse;
 import java.util.*;
 
 public class NeteaseCloudApiClient extends HttpApiClient {
@@ -34,11 +32,34 @@ public class NeteaseCloudApiClient extends HttpApiClient {
     public static NeteaseCloudApiClient INSTANCE = new NeteaseCloudApiClient();
     public static NeteaseCloudUser LOCAL_USER = new NeteaseCloudUser(INSTANCE);
 
+    private final OfficialNeteaseCloudApiBackend officialBackend;
+    private volatile EnhancedNeteaseCloudApiBackend customBackend;
+    private volatile String customBaseUrl = "";
+
     public NeteaseCloudApiClient() {
         super(Sources.NETEASE_CLOUD.asString(), HEADERS, Map.of(
                 "http://music.163.com", INIT_COOKIES,
                 "https://music.163.com", INIT_COOKIES
         ));
+        this.officialBackend = new OfficialNeteaseCloudApiBackend(this);
+    }
+
+    public NeteaseCloudApiBackend getBackend() {
+        String configured = ClientConfig.INSTANCE != null && ClientConfig.INSTANCE.options != null
+                ? ClientConfig.INSTANCE.options.neteaseApiServer
+                : "";
+        String normalized = EnhancedNeteaseCloudApiBackend.normalizeBaseUrl(configured);
+        if (normalized.isEmpty()) {
+            return this.officialBackend;
+        }
+        EnhancedNeteaseCloudApiBackend cached = this.customBackend;
+        if (cached != null && normalized.equals(this.customBaseUrl)) {
+            return cached;
+        }
+        EnhancedNeteaseCloudApiBackend created = new EnhancedNeteaseCloudApiBackend(this, normalized);
+        this.customBaseUrl = normalized;
+        this.customBackend = created;
+        return created;
     }
 
     public String getOuterMusicLink(String id) {
@@ -46,32 +67,30 @@ public class NeteaseCloudApiClient extends HttpApiClient {
     }
 
     public JsonObject getMusicLink(String id, NeteaseCloudMusic.Level level) {
-        String url = "http://music.163.com/api/song/enhance/player/url/v1?encodeType=mp3&ids=[" + id + "]&level=" + level.asString();
-        return parseJson(this.open().url(url).get());
+        return this.getBackend().getMusicLink(id, level);
     }
 
     public JsonObject getMusicDetail(String id) {
-        String url = "http://music.163.com/api/v3/song/detail?c=%5B%7B%22id%22%3A%20" + id + "%7D%5D";
-        return parseJson(this.open().url(url).get());
+        return this.getBackend().getMusicDetail(id);
     }
 
     public Pair<String, String> getLyrics(String id) {
-        String url = "http://music.163.com/api/song/lyric?id=" + id + "&lv=0&tv=0";
-        JsonObject object = parseJson(this.open().url(url).get());
+        JsonObject object = this.getBackend().getLyrics(id);
         if (object == null) return null;
-        return Pair.of(object.getAsJsonObject("lrc").get("lyric").getAsString(),
-                object.getAsJsonObject("tlyric").get("lyric").getAsString());
+        String lrc = extractLyric(object, "lrc");
+        String tlyric = extractLyric(object, "tlyric");
+        return Pair.of(lrc, tlyric);
+    }
+
+    private static String extractLyric(JsonObject object, String key) {
+        JsonElement section = object.get(key);
+        if (section == null || !section.isJsonObject()) return "";
+        JsonElement lyric = section.getAsJsonObject().get("lyric");
+        return lyric == null || lyric.isJsonNull() ? "" : lyric.getAsString();
     }
 
     public Pair<Integer, String> sendPhoneCaptcha(String countryCode, String phoneNumber) {
-        String path = "/api/middle/captcha/sent/v1";
-        JsonObject object = parseJson(this.open().url("https://interfacepc.music.163.com/eapi/middle/captcha/sent/v1").post(
-                HttpResponse.BodyHandlers.ofString(), HttpRequestBuilder.ContentType.FORM,
-                NeteaseCloudApiCrypto.eapiForm(path, Map.of(
-                        "ctcode", countryCode, "secrete", "music_middleuser_pclogin",
-                        "cellphone", phoneNumber, "scene", "0"
-                ))
-        ));
+        JsonObject object = this.getBackend().sendPhoneCaptcha(countryCode, phoneNumber);
         if (object == null) return null;
         return getCodeAndMessage(object);
     }
@@ -81,18 +100,7 @@ public class NeteaseCloudApiClient extends HttpApiClient {
     }
 
     public Pair<Integer, String> cellphoneLogin(String countryCode, String phoneNumber, boolean captcha, String code) {
-        Map<String, Object> data = new HashMap<>();
-        data.put("type", "1");
-        data.put("https", "true");
-        data.put("phone", phoneNumber);
-        data.put("countrycode", countryCode);
-        data.put("remember", "true");
-        data.put("secureCaptcha", "");
-        data.put(captcha ? "captcha" : "password", captcha ? code : HashUtil.md5(code));
-        JsonObject object = parseJson(this.open().url("https://music.163.com/weapi/w/login/cellphone").post(
-                HttpResponse.BodyHandlers.ofString(), HttpRequestBuilder.ContentType.FORM,
-                NeteaseCloudApiCrypto.weapiForm(data)
-        ));
+        JsonObject object = this.getBackend().cellphoneLogin(countryCode, phoneNumber, captcha, code);
         if (object == null) return null;
         Pair<Integer, String> result = getCodeAndMessage(object);
         if (result.getFirst() == 200) LOCAL_USER.updateLoginStatus();
@@ -104,13 +112,7 @@ public class NeteaseCloudApiClient extends HttpApiClient {
     }
 
     public Pair<Integer, String> emailPasswordLogin(String email, String password) {
-        JsonObject object = parseJson(this.open().url("https://music.163.com/weapi/w/login").post(
-                HttpResponse.BodyHandlers.ofString(), HttpRequestBuilder.ContentType.FORM,
-                NeteaseCloudApiCrypto.weapiForm(Map.of(
-                        "type", "0", "https", "true", "username", email,
-                        "password", HashUtil.md5(password), "rememberLogin", "true"
-                ))
-        ));
+        JsonObject object = this.getBackend().emailPasswordLogin(email, password);
         if (object == null) return null;
         Pair<Integer, String> result = getCodeAndMessage(object);
         if (result.getFirst() == 200) LOCAL_USER.updateLoginStatus();
@@ -118,20 +120,17 @@ public class NeteaseCloudApiClient extends HttpApiClient {
     }
 
     public String generateQRCodeKey() {
-        String url = "http://music.163.com/api/login/qrcode/unikey?type=1";
-        JsonObject object = parseJson(this.open().url(url).get());
-        if (object == null) return null;
-        return object.get("unikey").getAsString();
+        return this.getBackend().generateQRCodeKey();
     }
 
     public String getQRCodeLoginLink(String uniKey) {
-        return "http://music.163.com/login?codekey=" + uniKey;
+        return this.getBackend().getQRCodeLoginLink(uniKey);
     }
 
     public Pair<Integer, String> getQRCodeStatus(String uniKey) {
-        return getCodeAndMessage(parseJson(this.open()
-                .url("http://music.163.com/api/login/qrcode/client/login?type=1&key=" + uniKey)
-                .get()));
+        JsonObject object = this.getBackend().getQRCodeStatus(uniKey);
+        if (object == null) return Pair.of(-1, "Network error");
+        return getCodeAndMessage(object);
     }
 
     public Pair<ArrayList<Music>, PlaylistMetaData> parsePlaylistJson(JsonObject object, NeteaseCloudMusic.Level level, boolean simply) {
@@ -201,8 +200,7 @@ public class NeteaseCloudApiClient extends HttpApiClient {
 
     public Pair<ArrayList<Music>, PlaylistMetaData> getPlaylist(String id, NeteaseCloudMusic.Level level) {
         try {
-            String url = "http://music.163.com/api/v6/playlist/detail?id=" + id + "&n=1000000";
-            JsonObject object = Objects.requireNonNull(parseJson(this.open().url(url).get()))
+            JsonObject object = Objects.requireNonNull(this.getBackend().getPlaylistDetail(id))
                     .getAsJsonObject("playlist");
             return this.parsePlaylistJson(object, level, false);
         } catch (Exception e) {
@@ -213,8 +211,7 @@ public class NeteaseCloudApiClient extends HttpApiClient {
 
     public Pair<ArrayList<Music>, PlaylistMetaData> getAlbum(String id, NeteaseCloudMusic.Level level) {
         try {
-            JsonObject object = parseJson(this.open().url("http://music.163.com/api/v1/album/" + id)
-                    .get());
+            JsonObject object = this.getBackend().getAlbumDetail(id);
             return this.parseAlbumJson(object, level, false);
         } catch (Exception e) {
             Concerto.getLogger().warn("Error while getting album {}: {}", id, e.getMessage());
@@ -223,10 +220,7 @@ public class NeteaseCloudApiClient extends HttpApiClient {
     }
 
     private JsonObject search(String keyword, int page, SearchType type) {
-        return parseJson(this.open().url("http://music.163.com/api/cloudsearch/pc/").post(
-                HttpResponse.BodyHandlers.ofString(), HttpRequestBuilder.ContentType.FORM,
-                Map.of("s", keyword, "offset", 30 * page, "limit", 30, "type", type.neteaseKey, "total", true)
-        ));
+        return this.getBackend().search(keyword, page, type);
     }
 
     public List<Music> searchMusic(String keyword, int page) {
@@ -270,7 +264,7 @@ public class NeteaseCloudApiClient extends HttpApiClient {
     }
 
     public FixedPlaylist getDailyRecommendation() {
-        JsonObject object = parseJson(this.open().url("http://music.163.com/api/v3/discovery/recommend/songs").post());
+        JsonObject object = this.getBackend().getDailyRecommendation();
         if (object == null) return null;
         JsonArray songs = object.getAsJsonObject("data").getAsJsonArray("dailySongs");
         ArrayList<Music> musics = new ArrayList<>();

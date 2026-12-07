@@ -52,7 +52,7 @@ public class HttpApiClient {
     }
 
     public static JsonObject parseJson(HttpResponse<String> response) {
-        return response.statusCode() == 200 ? JsonUtil.from(escapeChars(response.body())) : null;
+        return response != null && response.statusCode() == 200 ? JsonUtil.from(escapeChars(response.body())) : null;
     }
 
     public HttpClient getClient() {

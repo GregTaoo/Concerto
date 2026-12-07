@@ -56,7 +56,7 @@ public class OpenALSink implements AudioSink {
             throw new LineUnavailableException("OpenAL sink only supports little-endian 16-bit or float32 PCM, got " + format);
         }
         this.sampleRate = Math.round(format.getSampleRate());
-        this.device = ALC10.alcOpenDevice((ByteBuffer) null);
+        this.device = openDeviceWithRetry();
         if (this.device == 0) throw new LineUnavailableException("Cannot open an OpenAL device");
         String deviceName = ALC10.alcGetString(this.device, ALC10.ALC_DEVICE_SPECIFIER);
         if (deviceName != null && !deviceName.isBlank()) this.outputDescription = deviceName;
@@ -111,6 +111,20 @@ public class OpenALSink implements AudioSink {
         int mixerRate = ALC10.alcGetInteger(this.device, ALC10.ALC_FREQUENCY);
         this.outputDescription += ", mixer=" + mixerRate + " Hz, resampler=" + resampler
                 + (this.convertFloatTo16 ? ", float32->16-bit fallback" : "");
+    }
+
+    /**
+     * Some backends (Android's OpenSL ES in particular) transiently refuse a
+     * new device right after the previous one was closed; retry with backoff.
+     */
+    private static long openDeviceWithRetry() throws InterruptedException {
+        long[] backoffMillis = {0, 100, 300, 800};
+        for (long delay : backoffMillis) {
+            if (delay > 0) Thread.sleep(delay);
+            long device = ALC10.alcOpenDevice((ByteBuffer) null);
+            if (device != 0) return device;
+        }
+        return 0;
     }
 
     @Override

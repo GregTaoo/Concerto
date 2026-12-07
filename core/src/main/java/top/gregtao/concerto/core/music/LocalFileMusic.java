@@ -103,7 +103,7 @@ public class LocalFileMusic extends PathFileMusic {
                     author == null || author.isEmpty() ? Concerto.getCoreBridge().getTranslatable("concerto.unknown") : author,
                     title == null || title.isEmpty() ? this.getRawPath() : title,
                     Sources.LOCAL_FILE.getName(),
-                    AudioDurationUtil.durationInMilliseconds(new File(this.getRawPath())),
+                    duration,
                     coverImg == null ? "" : coverImg
             ));
         }

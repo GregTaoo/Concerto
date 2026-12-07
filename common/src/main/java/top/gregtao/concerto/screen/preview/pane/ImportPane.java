@@ -148,11 +148,11 @@ public class ImportPane implements WorkspacePane {
         ui.fill(inner.x(), inner.y() + UiTheme.HEADER_HEIGHT - 1, inner.right(), inner.y() + UiTheme.HEADER_HEIGHT, UiTheme.DIVIDER);
 
         // Source selector grid (3 columns x 3 rows)
-        int gridTop = inner.y() + UiTheme.HEADER_HEIGHT + UiTheme.SPACE_SM;
+        int gridTop = inner.y() + UiTheme.HEADER_HEIGHT + 2;
         int cols = 3;
-        int gap = 4;
+        int gap = 3;
         int cellW = (inner.w() - gap * (cols - 1)) / cols;
-        int cellH = 22;
+        int cellH = 19;
         ImportKind[] kinds = ImportKind.values();
         for (int i = 0; i < kinds.length; i++) {
             int r = i / cols;
@@ -174,15 +174,16 @@ public class ImportPane implements WorkspacePane {
         }
 
         // Input card
-        int cardY = gridTop + 3 * (cellH + gap) + UiTheme.SPACE_MD;
-        UiRect inputCard = new UiRect(inner.x(), cardY, inner.w(), 62);
+        int cardY = gridTop + 3 * (cellH + gap) + UiTheme.SPACE_SM;
+        int cardH = Math.min(50, Math.max(38, inner.bottom() - cardY));
+        UiRect inputCard = new UiRect(inner.x(), cardY, inner.w(), cardH);
         ui.fillPixelPanel(inputCard, UiTheme.CARD_BG, UiTheme.BORDER, false);
-        UiRect cardIn = inputCard.inset(UiTheme.SPACE_MD);
+        UiRect cardIn = inputCard.inset(UiTheme.SPACE_SM);
 
         ui.drawText(Component.translatable(this.selectedKind.labelKey), cardIn.x(), cardIn.y(), UiTheme.ACCENT_CYAN, false);
 
         boolean isBili = this.selectedKind == ImportKind.BILIBILI;
-        int inputY = cardIn.y() + 16;
+        int inputY = cardIn.y() + 13;
         int addW = 64;
         int pageW = isBili ? 46 : 0;
         int mainW = Math.max(80, cardIn.w() - addW - (isBili ? pageW + 8 : 4));
@@ -211,13 +212,15 @@ public class ImportPane implements WorkspacePane {
                 canModify ? UiTheme.ACCENT_CYAN : UiTheme.TEXT_MUTED, false);
         if (canModify) this.clicks.add(Pair.of(addBtn, this::submit));
 
-        // Drag-and-drop dropzone banner
-        int dropY = inputCard.bottom() + UiTheme.SPACE_MD;
-        int dropH = Math.max(36, inner.bottom() - dropY);
-        UiRect dropRect = new UiRect(inner.x(), dropY, inner.w(), dropH);
-        ui.fillPixelPanel(dropRect, UiTheme.PANEL_BG, UiTheme.DIVIDER, false);
-        ui.drawCenteredText(Component.translatable("concerto.preview.drop_zone"),
-                dropRect.centerX(), dropRect.centerY() - 4, UiTheme.TEXT_MUTED, false);
+        // Drag-and-drop dropzone banner (only render if enough space remains inside inner bounds)
+        int dropY = inputCard.bottom() + UiTheme.SPACE_SM;
+        int dropH = inner.bottom() - dropY;
+        if (dropH >= 16) {
+            UiRect dropRect = new UiRect(inner.x(), dropY, inner.w(), dropH);
+            ui.fillPixelPanel(dropRect, UiTheme.PANEL_BG, UiTheme.DIVIDER, false);
+            ui.drawCenteredText(Component.translatable("concerto.preview.drop_zone"),
+                    dropRect.centerX(), dropRect.centerY() - 4, UiTheme.TEXT_MUTED, false);
+        }
     }
 
     @Override

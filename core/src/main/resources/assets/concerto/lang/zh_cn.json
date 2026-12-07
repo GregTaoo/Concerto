@@ -368,5 +368,6 @@
   "concerto.preview.settings.general": "常规与界面",
   "concerto.preview.hud_live_preview": "实时 HUD 预览",
   "concerto.preview.netease_api_server": "自定义网易云 API 服务器（留空走官方接口）",
+  "concerto.preview.volume_follows_master": "音量跟随主音量",
   "concerto.player.no_lyrics": "暂无歌词"
 }

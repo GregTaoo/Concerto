@@ -368,5 +368,6 @@
   "concerto.preview.settings.general": "General",
   "concerto.preview.hud_live_preview": "Live HUD Preview",
   "concerto.preview.netease_api_server": "Custom Netease API Server (empty = official)",
+  "concerto.preview.volume_follows_master": "Volume Follows Master",
   "concerto.player.no_lyrics": "No lyrics available"
 }

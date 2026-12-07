@@ -139,7 +139,7 @@ public class SettingsPane implements WorkspacePane {
                 rows.add(() -> this.sliderRow(ui, 3, Component.translatable("concerto.options.loudnessMaxGainDb").getString(),
                         opt.loudnessMaxGainDb, 0.0, 24.0, String.format("%.1f dB", opt.loudnessMaxGainDb), mouseX, mouseY,
                         v -> opt.loudnessMaxGainDb = Math.round(v * 2.0) / 2.0));
-                rows.add(() -> this.toggleRow(ui, 4, "Volume Follows Master",
+                rows.add(() -> this.toggleRow(ui, 4, Component.translatable("concerto.preview.volume_follows_master").getString(),
                         opt.playerVolumeFollowsMaster, mouseX, mouseY, () -> {
                             opt.playerVolumeFollowsMaster = !opt.playerVolumeFollowsMaster;
                             ConcertoClient.syncPlayerVolume();

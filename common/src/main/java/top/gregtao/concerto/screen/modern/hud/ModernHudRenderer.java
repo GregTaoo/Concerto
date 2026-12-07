@@ -38,7 +38,7 @@ public final class ModernHudRenderer {
     public static final int FANCY_HEIGHT = 38;
     public static final int LYRICS_MIN_WIDTH = 160;
 
-    private static final int MINI_SPECTRUM_BANDS = 14;
+    private static final int MINI_SPECTRUM_BANDS = 12;
     private static final float[] MINI_BARS = new float[MINI_SPECTRUM_BANDS];
     private static final float[] MINI_PEAKS = new float[MINI_SPECTRUM_BANDS];
 
@@ -270,14 +270,18 @@ public final class ModernHudRenderer {
         long curMs = hasRealTrack ? MusicPlayer.INSTANCE.getInterpolatedCurrentTimeMilliseconds() : 83_000L;
         double prog = hasRealTrack ? MusicPlayer.INSTANCE.progressPercentage : 0.37;
 
+        // Unified ultra-transparent glass backdrop for both COMPACT and FANCY styles
+        int cardAlpha = Math.min((bgCol >>> 24) & 0xFF, 0x44);
+        int cardBg = (cardAlpha << 24) | (bgCol & 0x00FFFFFF);
+        ui.fill(card, cardBg);
+        ui.fill(card.x(), card.y(), card.right(), card.y() + 1, UiTheme.HAIRLINE);
+
         if (!fancy) {
             // COMPACT STYLE: flush square cover filling the left square + scrolling title & artist + 2px progress line
-            ui.fillSurface(card, bgCol, UiTheme.HAIRLINE);
-
             int textX = card.x() + 6;
             if (opt.displayCoverImg || previewMode) {
                 int coverSz = card.h() - 3; // 23px flush square above the 2px bottom progress line
-                UiRect coverRect = new UiRect(card.x() + 1, card.y() + 1, coverSz, coverSz);
+                UiRect coverRect = new UiRect(card.x(), card.y() + 1, coverSz, coverSz);
                 renderFlushSquareCover(ui, coverRect, meta, hasRealTrack, mouseX, mouseY, delta);
                 textX = coverRect.right() + 6;
             }
@@ -293,40 +297,37 @@ public final class ModernHudRenderer {
             }
             if (opt.displayTimeProgress || previewMode) {
                 int barY = card.bottom() - 2;
-                ui.fill(card.x() + 1, barY, card.right() - 1, card.bottom(), UiTheme.PROGRESS_BG);
-                int fillW = (int) Math.round((card.w() - 2) * Math.max(0.0, Math.min(1.0, prog)));
+                ui.fill(card.x(), barY, card.right(), card.bottom(), UiTheme.PROGRESS_BG);
+                int fillW = (int) Math.round(card.w() * Math.max(0.0, Math.min(1.0, prog)));
                 if (fillW > 0) {
-                    ui.fill(card.x() + 1, barY, card.x() + 1 + fillW, card.bottom(), accentCol);
+                    ui.fill(card.x(), barY, card.x() + fillW, card.bottom(), accentCol);
                 }
+            } else {
+                ui.fill(card.x(), card.bottom() - 1, card.right(), card.bottom(), UiTheme.HAIRLINE);
             }
             return card;
         }
 
-        // FANCY STYLE: ultra-transparent glass backdrop (caps alpha so it never blocks large screen areas)
-        int fancyAlpha = Math.min((bgCol >>> 24) & 0xFF, 0x44);
-        int fancyBg = (fancyAlpha << 24) | (bgCol & 0x00FFFFFF);
-        ui.fill(card, fancyBg);
-        // Subtle top & bottom hairlines only (airy, open glass feel)
-        ui.fill(card.x(), card.y(), card.right(), card.y() + 1, UiTheme.HAIRLINE);
-
-        int contentX = card.x() + 5;
+        // FANCY STYLE: uniform 4px outer padding on all 4 sides (cover, title, spectrum, timestamp)
+        int pad = 4;
+        int contentX = card.x() + pad;
         if (opt.displayCoverImg || previewMode) {
-            int coverSz = 26;
-            UiRect coverRect = new UiRect(contentX, card.y() + 5, coverSz, coverSz);
+            int coverSz = card.h() - pad * 2; // 30x30 on 38px card -> exact 4px top/bottom/left padding
+            UiRect coverRect = new UiRect(contentX, card.y() + pad, coverSz, coverSz);
             float rot = opt.coverImgRotate ? coverRotation : 0f;
             ui.renderCover(InGameHudRenderer.COVER_IMAGE, coverRect, hasRealTrack, rot, mouseX, mouseY, delta);
-            contentX = coverRect.right() + 7;
+            contentX = coverRect.right() + 6;
         }
 
-        int textW = Math.max(40, card.right() - contentX - 6);
+        int textW = Math.max(40, card.right() - contentX - pad);
 
         if (opt.displayMusicDetails || previewMode) {
-            drawMarquee(ui, TITLE_MARQUEE, title, contentX, card.y() + 4, textW,
+            drawMarquee(ui, TITLE_MARQUEE, title, contentX, card.y() + pad, textW,
                     UiTheme.TEXT_PRIMARY, true, dtSec, opt.scrollingTextSpeed);
         }
 
-        // Row 2: Artist on left + compact mini equalizer on right
-        int specW = 36;
+        // Row 2: Artist on left + exact-fit 12-band mini equalizer (12*2 + 11*1 = 35px) aligned to right pad
+        int specW = MINI_SPECTRUM_BANDS * 2 + (MINI_SPECTRUM_BANDS - 1);
         int subW = Math.max(24, textW - specW - 6);
         if ((opt.displayMusicDetails || previewMode) && !sub.isEmpty()) {
             drawMarquee(ui, SUB_MARQUEE, sub, contentX, card.y() + 15, subW,
@@ -346,23 +347,23 @@ public final class ModernHudRenderer {
             if (MINI_BARS[i] >= MINI_PEAKS[i]) MINI_PEAKS[i] = MINI_BARS[i];
             else MINI_PEAKS[i] = Math.max(0f, MINI_PEAKS[i] - (float) (dtSec * 0.6));
         }
-        ui.drawPixelSpectrum(new UiRect(card.right() - 6 - specW, card.y() + 14, specW, 10), MINI_BARS, MINI_PEAKS);
+        ui.drawPixelSpectrum(new UiRect(card.right() - pad - specW, card.y() + 14, specW, 10), MINI_BARS, MINI_PEAKS);
 
-        // Row 3: Time + sleek 2px progress bar
+        // Row 3: Sleek 2px progress bar + timestamp aligned to right & bottom pad
         if (opt.displayTimeProgress || previewMode) {
             String curStr = MusicTimestamp.ofMilliseconds(curMs).toShortString();
             String durStr = durMs > 0 ? MusicTimestamp.ofMilliseconds(durMs).toShortString() : "--:--";
             String timeStr = curStr + " / " + durStr;
             int timeW = ui.fontWidth(timeStr);
             int barW = Math.max(24, textW - timeW - 6);
-            int barY = card.bottom() - 7;
+            int barY = card.bottom() - pad - 5;
 
             ui.fill(contentX, barY, contentX + barW, barY + 2, UiTheme.PROGRESS_BG);
             int fillW = (int) Math.round(barW * Math.max(0.0, Math.min(1.0, prog)));
             if (fillW > 0) {
                 ui.fill(contentX, barY, contentX + fillW, barY + 2, accentCol);
             }
-            ui.drawRightText(timeStr, card.right() - 6, card.bottom() - 10, UiTheme.TEXT_MUTED, opt.textShadow);
+            ui.drawRightText(timeStr, card.right() - pad, card.bottom() - pad - 8, UiTheme.TEXT_MUTED, opt.textShadow);
         }
 
         // Flush 1px bottom hairline
@@ -420,10 +421,6 @@ public final class ModernHudRenderer {
         UiRect box = getLyricsRect(ui, screenW, screenH, previewMode);
         if (mainLine.isEmpty() && subLine.isEmpty()) {
             return box;
-        }
-
-        if (opt.modernHudLyricsBackground) {
-            ui.fillSurface(box, (int) config.modernHudBgColor.getNumber(), UiTheme.HAIRLINE);
         }
 
         double xp = config.modernHudLyricsPosSupplier.getX().getPercentage();

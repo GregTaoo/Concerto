@@ -23,6 +23,7 @@ import top.gregtao.concerto.screen.InGameHudRenderer;
 import top.gregtao.concerto.screen.MusicAuditionScreen;
 import top.gregtao.concerto.screen.modern.compat.UiGraphics;
 import top.gregtao.concerto.screen.modern.compat.UiScreen;
+import top.gregtao.concerto.screen.modern.modal.ConfirmActionModal;
 import top.gregtao.concerto.screen.modern.modal.LoginModal;
 import top.gregtao.concerto.screen.modern.modal.RenameTrackModal;
 import top.gregtao.concerto.screen.modern.modal.ShareTrackModal;
@@ -266,6 +267,11 @@ public class ConcertoWorkspaceScreen extends UiScreen implements WorkspaceHost {
     @Override
     public void openLoginModal(OnlineSource source, Runnable onSuccess) {
         this.openModal(new LoginModal(this, source, onSuccess));
+    }
+
+    @Override
+    public void openConfirmModal(String title, String message, Runnable onConfirm) {
+        this.openModal(new ConfirmActionModal(this, title, message, onConfirm));
     }
 
     private void openModal(WorkspacePane modal) {

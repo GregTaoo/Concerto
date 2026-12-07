@@ -145,8 +145,7 @@ public class NowPlayingPane implements WorkspacePane {
         }
 
         // Bottom Transport Strip (includes View / Share / Info actions cleanly on the right)
-        ui.fill(deck.x(), deck.y(), deck.right(), deck.y() + 1, UiTheme.HAIRLINE);
-        this.renderTransportDeck(ui, new UiRect(deck.x(), deck.y() + 5, deck.w(), deck.h() - 5), current, mouseX, mouseY, bounds.right() + 20);
+        this.renderTransportDeck(ui, new UiRect(deck.x(), deck.y() + 4, deck.w(), deck.h() - 4), current, mouseX, mouseY, bounds.right() + 20);
     }
 
     private void renderLyricsPane(UiGraphics ui, UiRect pane, boolean centered) {

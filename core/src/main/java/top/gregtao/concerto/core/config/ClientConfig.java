@@ -133,6 +133,7 @@ public class ClientConfig extends ConfigFile {
         // 现代极简统一工作台界面与 Modern HUD 配置（与经典配色完全独立）
         public boolean modernUi = false;
         public boolean modernHud = false;
+        public ModernHudStyle modernHudStyle = ModernHudStyle.COMPACT;
         public String modernHudCardPosition = "1.0-6,0.0+6";
         public String modernHudLyricsPosition = "0.5,1.0-48";
         public boolean modernHudLyricsBackground = false;
@@ -140,6 +141,11 @@ public class ClientConfig extends ConfigFile {
         public String modernHudAccentColor = "#ccffffff";
         public String modernLyricsColor = "#fff5f5f5";
         public String modernSubLyricsColor = "#bbcccccc";
+    }
+
+    public enum ModernHudStyle {
+        COMPACT,
+        FANCY
     }
 
     public enum PlaybackBackend {

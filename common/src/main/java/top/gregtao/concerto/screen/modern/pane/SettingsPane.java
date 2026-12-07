@@ -275,6 +275,19 @@ public class SettingsPane implements WorkspacePane {
                 }));
 
         if (opt.modernHud) {
+            final int iStyle = idx++;
+            boolean isFancy = opt.modernHudStyle == ClientConfig.ModernHudStyle.FANCY;
+            String styleLbl = Component.translatable(isFancy
+                    ? "concerto.modern.hud.style.fancy"
+                    : "concerto.modern.hud.style.compact").getString();
+            rows.add(() -> this.actionRow(ui, iStyle, Component.translatable("concerto.modern.hud.style").getString(),
+                    styleLbl, mx, my, () -> {
+                        opt.modernHudStyle = isFancy
+                                ? ClientConfig.ModernHudStyle.COMPACT
+                                : ClientConfig.ModernHudStyle.FANCY;
+                        this.saveOptions();
+                    }));
+
             final int iEdit = idx++;
             rows.add(() -> this.actionRow(ui, iEdit, Component.translatable("concerto.modern.hud.edit_layout").getString(),
                     Component.translatable("concerto.modern.hud.edit_button").getString(), mx, my,

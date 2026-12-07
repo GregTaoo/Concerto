@@ -32,6 +32,8 @@ public interface WorkspaceHost {
 
     void openLoginModal(ConcertoWorkspaceScreen.OnlineSource source, Runnable onSuccess);
 
+    void openConfirmModal(String title, String message, Runnable onConfirm);
+
     void closeModal();
 
     void registerEditBox(EditBox box);

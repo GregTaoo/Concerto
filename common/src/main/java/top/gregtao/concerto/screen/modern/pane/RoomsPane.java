@@ -179,9 +179,8 @@ public class RoomsPane implements WorkspacePane {
             UiRect inputRect = new UiRect(body.x(), y, Math.max(60, createBtn.x() - body.x() - 4), UiTheme.CONTROL_HEIGHT);
             ui.drawInputBox(inputRect, this.roomNameBox, Component.translatable("concerto.room.name_hint").getString());
 
-            int listTop = y + UiTheme.CONTROL_HEIGHT + 8;
-            ui.fill(body.x(), listTop - 1, body.right(), listTop, UiTheme.HAIRLINE);
-            this.viewport = new UiRect(body.x(), listTop + 2, body.w(), Math.max(20, body.bottom() - listTop - 2));
+            int listTop = y + UiTheme.CONTROL_HEIGHT + 6;
+            this.viewport = new UiRect(body.x(), listTop, body.w(), Math.max(20, body.bottom() - listTop));
             int rowH = UiTheme.ROW_HEIGHT;
             int contentH = this.discoveredRooms.size() * rowH;
             this.scrollbar.updateBounds(this.viewport, contentH);
@@ -256,9 +255,8 @@ public class RoomsPane implements WorkspacePane {
                 room.members.forEach((n, p) -> members.add(Pair.of(n, p)));
                 members.sort(Comparator.<Pair<String, Integer>>comparingInt(m -> -m.getSecond()).thenComparing(Pair::getFirst));
             }
-            int listTop = y + UiTheme.CONTROL_HEIGHT + 8;
-            ui.fill(body.x(), listTop - 1, body.right(), listTop, UiTheme.HAIRLINE);
-            this.viewport = new UiRect(body.x(), listTop + 2, body.w(), Math.max(20, body.bottom() - listTop - 2));
+            int listTop = y + UiTheme.CONTROL_HEIGHT + 6;
+            this.viewport = new UiRect(body.x(), listTop, body.w(), Math.max(20, body.bottom() - listTop));
             int rowH = 24;
             int contentH = members.size() * rowH;
             this.scrollbar.updateBounds(this.viewport, contentH);
@@ -304,9 +302,8 @@ public class RoomsPane implements WorkspacePane {
         ui.drawText(Component.translatable("concerto.screen.preset_radios"), body.x(), ui.textCenterY(refreshBtn), UiTheme.TEXT_SECONDARY, false);
 
         List<Playlist> radios = ConcertoClient.presetRadios;
-        int listTop = y + UiTheme.CONTROL_HEIGHT + 8;
-        ui.fill(body.x(), listTop - 1, body.right(), listTop, UiTheme.HAIRLINE);
-        this.viewport = new UiRect(body.x(), listTop + 2, body.w(), Math.max(20, body.bottom() - listTop - 2));
+        int listTop = y + UiTheme.CONTROL_HEIGHT + 6;
+        this.viewport = new UiRect(body.x(), listTop, body.w(), Math.max(20, body.bottom() - listTop));
         int rowH = UiTheme.ROW_HEIGHT;
         int contentH = radios.size() * rowH;
         this.scrollbar.updateBounds(this.viewport, contentH);
@@ -396,8 +393,7 @@ public class RoomsPane implements WorkspacePane {
 
     private void renderUuidQueue(UiGraphics ui, UiRect listArea, List<Pair<UUID, Music>> list, int mouseX, int mouseY,
                                  Consumer<UUID> onAccept, Consumer<UUID> onReject) {
-        ui.fill(listArea.x(), listArea.y() - 1, listArea.right(), listArea.y(), UiTheme.HAIRLINE);
-        this.viewport = new UiRect(listArea.x(), listArea.y() + 2, listArea.w(), Math.max(20, listArea.h() - 2));
+        this.viewport = new UiRect(listArea.x(), listArea.y(), listArea.w(), Math.max(20, listArea.h()));
         int rowH = UiTheme.ROW_HEIGHT;
         int contentH = list.size() * rowH;
         this.scrollbar.updateBounds(this.viewport, contentH);

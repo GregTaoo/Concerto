@@ -422,11 +422,8 @@ public class LibraryPane implements WorkspacePane {
             nextY += UiTheme.CONTROL_HEIGHT + 8;
         }
 
-        // Open scrollable results list (only draw second hairline if Row 2/3 were rendered above it)
-        if (this.source != OnlineSource.LOCAL) {
-            ui.fill(inner.x(), nextY - 1, inner.right(), nextY, UiTheme.HAIRLINE);
-        }
-        this.viewport = new UiRect(inner.x(), nextY + 2, inner.w(), Math.max(20, inner.bottom() - nextY - 2));
+        // Open scrollable results list
+        this.viewport = new UiRect(inner.x(), nextY, inner.w(), Math.max(20, inner.bottom() - nextY));
         int rowH = UiTheme.ROW_HEIGHT;
         int contentH = this.items.size() * rowH;
         this.scrollbar.updateBounds(this.viewport, contentH);
@@ -477,12 +474,35 @@ public class LibraryPane implements WorkspacePane {
 
                 if (hov || i == this.selectedIndex) {
                     int ay = row.centerY() - 9;
-                    this.rowIcon(ui, new UiRect(row.right() - 60, ay, 18, 18), mouseX, mouseY, UiTheme.ACCENT_GREEN,
+                    boolean canDeleteLocal = this.source == OnlineSource.LOCAL && item instanceof Playlist;
+                    int rightBase = canDeleteLocal ? row.right() - 80 : row.right() - 60;
+                    this.rowIcon(ui, new UiRect(rightBase, ay, 18, 18), mouseX, mouseY, UiTheme.ACCENT_GREEN,
                             (g, cx, cy, col) -> UiIcons.drawPlay(g, cx, cy, col), () -> this.playItem(item));
-                    this.rowIcon(ui, new UiRect(row.right() - 40, ay, 18, 18), mouseX, mouseY, UiTheme.TEXT_PRIMARY,
+                    this.rowIcon(ui, new UiRect(rightBase + 20, ay, 18, 18), mouseX, mouseY, UiTheme.TEXT_PRIMARY,
                             (g, cx, cy, col) -> UiIcons.drawPlus(g, cx, cy, col), () -> this.addItem(item));
-                    this.rowIcon(ui, new UiRect(row.right() - 20, ay, 18, 18), mouseX, mouseY, UiTheme.TEXT_PRIMARY,
+                    this.rowIcon(ui, new UiRect(rightBase + 40, ay, 18, 18), mouseX, mouseY, UiTheme.TEXT_PRIMARY,
                             (g, cx, cy, col) -> UiIcons.drawInfo(g, cx, cy, col), () -> this.inspectItem(item));
+                    if (canDeleteLocal) {
+                        Playlist localPl = (Playlist) item;
+                        this.rowIcon(ui, new UiRect(rightBase + 60, ay, 18, 18), mouseX, mouseY, UiTheme.ACCENT_RED,
+                                (g, cx, cy, col) -> UiIcons.drawClose(g, cx, cy, col), () -> {
+                                    String plName = localPl.getMeta() != null ? localPl.getMeta().title() : "";
+                                    this.host.openConfirmModal(
+                                            Component.translatable("concerto.modern.local_playlist.delete_title").getString(),
+                                            Component.translatable("concerto.modern.local_playlist.delete_confirm", plName).getString(),
+                                            () -> ConcertoRunner.run(() -> {
+                                                boolean ok = PresetPlaylistsConfig.LOCAL_PLAYLISTS.deleteLocalPlaylist(localPl);
+                                                Minecraft.getInstance().execute(() -> {
+                                                    this.items.remove(localPl);
+                                                    this.selectedIndex = -1;
+                                                    this.host.showToast(Component.translatable(ok
+                                                            ? "concerto.modern.local_playlist.deleted"
+                                                            : "concerto.fail", plName).getString());
+                                                });
+                                            })
+                                    );
+                                });
+                    }
                 }
             }
         }
@@ -539,9 +559,8 @@ public class LibraryPane implements WorkspacePane {
             }
         }
 
-        int listTop = filterY + UiTheme.CONTROL_HEIGHT + 8;
-        ui.fill(inner.x(), listTop - 1, inner.right(), listTop, UiTheme.HAIRLINE);
-        this.viewport = new UiRect(inner.x(), listTop + 2, inner.w(), Math.max(20, inner.bottom() - listTop - 2));
+        int listTop = filterY + UiTheme.CONTROL_HEIGHT + 6;
+        this.viewport = new UiRect(inner.x(), listTop, inner.w(), Math.max(20, inner.bottom() - listTop));
 
         int rowH = UiTheme.ROW_HEIGHT;
         int contentH = shown.size() * rowH;
@@ -574,11 +593,13 @@ public class LibraryPane implements WorkspacePane {
                     this.lastClickTime = now;
                 }));
 
-                ui.drawCenteredEllipsizedText(String.valueOf(i + 1), new UiRect(row.x() + 4, row.y(), 20, row.h()),
-                        UiTheme.TEXT_MUTED, false);
-                int textW = Math.max(40, row.w() - 94);
-                ui.drawEllipsizedText(meta.title(), row.x() + 28, row.y() + 4, textW, UiTheme.TEXT_PRIMARY, false);
-                ui.drawEllipsizedText(meta.author(), row.x() + 28, row.y() + 14, textW, UiTheme.TEXT_MUTED, false);
+                int idxW = Math.max(22, ui.fontWidth(String.valueOf(shown.size())) + 6);
+                UiRect idxBox = new UiRect(row.x() + 4, row.y(), idxW, row.h());
+                ui.drawCenteredText(String.valueOf(i + 1), idxBox.centerX(), ui.textCenterY(idxBox), UiTheme.TEXT_MUTED, false);
+                int textX = idxBox.right() + 4;
+                int textW = Math.max(40, row.right() - textX - 68);
+                ui.drawEllipsizedText(meta.title(), textX, row.y() + 4, textW, UiTheme.TEXT_PRIMARY, false);
+                ui.drawEllipsizedText(meta.author(), textX, row.y() + 14, textW, UiTheme.TEXT_MUTED, false);
 
                 if (hov) {
                     int ay = row.centerY() - 9;

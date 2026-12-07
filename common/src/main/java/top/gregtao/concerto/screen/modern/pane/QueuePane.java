@@ -130,10 +130,9 @@ public class QueuePane implements WorkspacePane {
         this.inputRect = inputRect;
         ui.drawInputBox(inputRect, this.filterBox, Component.translatable("concerto.screen.search").getString());
 
-        // Hairline divider + open scrollable list (no nested border box!)
-        int listTop = barY + UiTheme.CONTROL_HEIGHT + 8;
-        ui.fill(inner.x(), listTop - 1, inner.right(), listTop, UiTheme.HAIRLINE);
-        this.viewport = new UiRect(inner.x(), listTop + 2, inner.w(), Math.max(20, inner.bottom() - listTop - 2));
+        // Open scrollable list (no extra divider line below search bar)
+        int listTop = barY + UiTheme.CONTROL_HEIGHT + 6;
+        this.viewport = new UiRect(inner.x(), listTop, inner.w(), Math.max(20, inner.bottom() - listTop));
 
         int rowH = UiTheme.ROW_HEIGHT;
         int contentH = filtered.size() * rowH;
@@ -189,17 +188,18 @@ public class QueuePane implements WorkspacePane {
                     }));
                 }
 
-                // Track index or playing triangle
-                UiRect idxBox = new UiRect(row.x() + 4, row.y(), 20, row.h());
+                // Track index or playing triangle (dynamic width so 3-4 digit indices never truncate)
+                int idxW = Math.max(22, ui.fontWidth(String.valueOf(filtered.size())) + 6);
+                UiRect idxBox = new UiRect(row.x() + 4, row.y(), idxW, row.h());
                 if (isPlaying) {
                     UiIcons.drawPlay(ui, idxBox.centerX(), idxBox.centerY(), UiTheme.ACCENT_GREEN);
                 } else {
-                    ui.drawCenteredEllipsizedText(String.valueOf(i + 1), idxBox, UiTheme.TEXT_MUTED, false);
+                    ui.drawCenteredText(String.valueOf(i + 1), idxBox.centerX(), ui.textCenterY(idxBox), UiTheme.TEXT_MUTED, false);
                 }
 
                 int actionsW = hovered ? 84 : 42;
-                int textX = row.x() + 28;
-                int textW = Math.max(40, row.w() - 32 - actionsW);
+                int textX = idxBox.right() + 4;
+                int textW = Math.max(40, row.right() - textX - actionsW - 4);
                 ui.drawEllipsizedText(meta.title(), textX, row.y() + 4, textW,
                         isPlaying ? UiTheme.ACCENT_GREEN : UiTheme.TEXT_PRIMARY, isPlaying);
                 ui.drawEllipsizedText(meta.author(), textX, row.y() + 14, textW, UiTheme.TEXT_MUTED, false);

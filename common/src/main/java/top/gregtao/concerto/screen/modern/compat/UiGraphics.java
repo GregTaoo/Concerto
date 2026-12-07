@@ -1,10 +1,11 @@
 package top.gregtao.concerto.screen.modern.compat;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
-import org.joml.Matrix3x2fStack;
 import top.gregtao.concerto.core.config.ClientConfig;
 import top.gregtao.concerto.screen.modern.ui.UiIcons;
 import top.gregtao.concerto.screen.modern.ui.UiRect;
@@ -289,15 +290,15 @@ public final class UiGraphics {
             cover.setY(inner.y());
             cover.setSize(inner.w(), inner.h());
             if (rotationDeg != 0f) {
-                Matrix3x2fStack pose = this.raw.pose();
-                pose.pushMatrix();
+                PoseStack pose = this.raw.pose();
+                pose.pushPose();
                 float cx = inner.x() + inner.w() / 2f;
                 float cy = inner.y() + inner.h() / 2f;
-                pose.translate(cx, cy);
-                pose.rotate(rotationDeg * (float) Math.PI / 180f);
-                pose.translate(-cx, -cy);
+                pose.translate(cx, cy, 0f);
+                pose.mulPose(Axis.ZP.rotation(rotationDeg * (float) Math.PI / 180f));
+                pose.translate(-cx, -cy, 0f);
                 cover.render(this.raw, mouseX, mouseY, delta);
-                pose.popMatrix();
+                pose.popPose();
             } else {
                 cover.render(this.raw, mouseX, mouseY, delta);
             }

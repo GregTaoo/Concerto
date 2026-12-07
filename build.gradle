@@ -74,7 +74,8 @@ tasks.register("buildAll", Copy) {
     def tasksToCollect = [
             ["fabric",   "Concerto-mc${mcVersion}-fabric-${modVersion}.jar"],
             ["neoforge", "Concerto-mc${mcVersion}-neoforge-${modVersion}.jar"],
-            ["paper",    "Concerto-mc${mcVersion}-paper-${modVersion}.jar"]
+            ["paper",    "Concerto-mc${mcVersion}-paper-${modVersion}.jar"],
+            ["velocity", "Concerto-velocity-${modVersion}.jar"]
     ]
 
     tasksToCollect.each { entry ->

@@ -1,0 +1,12 @@
+{
+  "id": "concerto",
+  "name": "Concerto",
+  "version": "${version}",
+  "description": "Concerto",
+  "url": "https://github.com/gregtaoo/concerto",
+  "authors": [
+    "GregTao"
+  ],
+  "dependencies": [],
+  "main": "top.gregtao.concerto.velocity.ConcertoVelocityPlugin"
+}

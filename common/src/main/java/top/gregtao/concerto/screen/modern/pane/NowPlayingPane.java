@@ -16,9 +16,10 @@ import top.gregtao.concerto.core.util.ConcertoRunner;
 import top.gregtao.concerto.core.util.Pair;
 import top.gregtao.concerto.network.ClientMusicNetworkHandler;
 import top.gregtao.concerto.network.MusicDataPacket;
-import top.gregtao.concerto.screen.InGameHudRenderer;
 import top.gregtao.concerto.screen.modern.compat.UiGraphics;
 import top.gregtao.concerto.screen.modern.ui.*;
+import top.gregtao.concerto.screen.modern.ui.CurrentCover;
+import top.gregtao.concerto.screen.modern.ui.ScrollingText;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +37,7 @@ public class NowPlayingPane implements WorkspacePane {
     private final float[] spectrumBars = new float[SPECTRUM_BANDS];
     private final float[] spectrumPeaks = new float[SPECTRUM_BANDS];
     private final List<Pair<UiRect, Runnable>> clicks = new ArrayList<>();
-    private final InGameHudRenderer.ScrollingText titleScroll = new InGameHudRenderer.ScrollingText();
+    private final ScrollingText titleScroll = new ScrollingText();
 
     private float rotationAngle = 0f;
     private long lastRotationNanos = 0L;
@@ -99,7 +100,7 @@ public class NowPlayingPane implements WorkspacePane {
 
             UiRect coverFrame = new UiRect(left.centerX() - coverSz / 2, groupTop, coverSz, coverSz);
             float rot = ClientConfig.INSTANCE.options.coverImgRotate ? this.rotationAngle : 0f;
-            ui.renderCover(InGameHudRenderer.COVER_IMAGE, coverFrame, current != null, rot, mouseX, mouseY, delta);
+            ui.renderCover(CurrentCover.IMAGE, coverFrame, current != null, rot);
 
             String title = meta != null ? meta.title() : Component.translatable("concerto.not_playing").getString();
             int titleY = coverFrame.bottom() + 10;
@@ -189,7 +190,7 @@ public class NowPlayingPane implements WorkspacePane {
             if (isActive && ui.fontWidth(text) > areaW) {
                 long ls = lyrics.getLineStartMilliseconds(i);
                 long le = lyrics.getLineEndMilliseconds(i, dur);
-                InGameHudRenderer.renderTimedScrollableText(ui.raw(), Component.literal(text), align,
+                ui.drawTimedScrollingText(Component.literal(text), align,
                         anchorX, y, areaX, areaW, ls, nowMs, le, color, true);
             } else if (centered && ui.fontWidth(text) <= areaW) {
                 ui.drawCenteredText(text, pane.centerX(), y, color, isActive);
@@ -205,7 +206,7 @@ public class NowPlayingPane implements WorkspacePane {
                     if (isActive && ui.fontWidth(subText) > areaW) {
                         long sls = subLyrics.getLineStartMilliseconds(subIdx);
                         long sle = subLyrics.getLineEndMilliseconds(subIdx, dur);
-                        InGameHudRenderer.renderTimedScrollableText(ui.raw(), Component.literal(subText), align,
+                        ui.drawTimedScrollingText(Component.literal(subText), align,
                                 anchorX, y + 11, areaX, areaW, sls, nowMs, sle, subColor, false);
                     } else if (centered && ui.fontWidth(subText) <= areaW) {
                         ui.drawCenteredText(subText, pane.centerX(), y + 11, subColor, false);

@@ -1,5 +1,6 @@
 package top.gregtao.concerto.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -204,7 +205,7 @@ public class MusicInfoScreen extends ConcertoScreen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && this.isOverLyricScrollbar(mouseX, mouseY)) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && this.isOverLyricScrollbar(mouseX, mouseY)) {
             this.lyricScrollbarDragging = true;
             this.setLyricScrollFromMouse(mouseY);
             return true;
@@ -214,7 +215,7 @@ public class MusicInfoScreen extends ConcertoScreen {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (this.lyricScrollbarDragging && button == 0) {
+        if (this.lyricScrollbarDragging && button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.setLyricScrollFromMouse(mouseY);
             return true;
         }
@@ -223,7 +224,7 @@ public class MusicInfoScreen extends ConcertoScreen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0) this.lyricScrollbarDragging = false;
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) this.lyricScrollbarDragging = false;
         return super.mouseReleased(mouseX, mouseY, button);
     }
 

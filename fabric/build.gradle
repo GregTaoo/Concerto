@@ -2,32 +2,51 @@ plugins {
     id "com.github.johnrengelman.shadow" version "7.1.2"
 }
 
-architectury {
-    platformSetupLoomIde()
-    fabric()
-}
-
 configurations {
     common
     shadowCommon // Don't use shadow from the shadow plugin since it *excludes* files.
     compileClasspath.extendsFrom common
     runtimeClasspath.extendsFrom common
-    developmentFabric.extendsFrom common
+}
+
+loom {
+    runs {
+        configureEach {
+            ideConfigGenerated(true)
+        }
+    }
+
+    mods {
+        // Dev runs: group core's shadow jar (classes and lang/assets) with our
+        // classes as one mod (previously architectury-plugin's developmentFabric)
+        register("concerto") {
+            sourceSet sourceSets.main
+            configuration configurations.common
+        }
+    }
 }
 
 dependencies {
     modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
     modApi "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
-    // Remove the next line if you don't want to depend on the API
-    // modApi "dev.architectury:architectury-fabric:${rootProject.architectury_version}"
 
-    common(project(path: ":common", configuration: "namedElements")) { transitive false }
-    shadowCommon(project(path: ":common", configuration: "transformProductionFabric")) { transitive false }
+    // IDE-only view of common; the classes themselves are compiled from source below
+    compileOnly(project(path: ":common", configuration: "namedElements")) { transitive false }
     common(project(path: ":core", configuration: "shadow")) { transitive false }
     shadowCommon(files(project(":core").tasks.named("shadowJar")))
 }
 
+// common is not shipped as its own jar: its sources and resources are compiled
+// straight into this loader module, so mixins are remapped by this module's remapJar
+def commonProject = project(":common")
+
+tasks.named("compileJava", JavaCompile) {
+    source(commonProject.sourceSets.main.java)
+}
+
 processResources {
+    from(commonProject.sourceSets.main.resources)
+
     inputs.property "version", project.version
     inputs.property "loaderVersion", rootProject.fabric_loader_version
     inputs.property "mcVersion", rootProject.minecraft_version
@@ -42,8 +61,6 @@ processResources {
 }
 
 shadowJar {
-    exclude "architectury.common.json"
-
     configurations = [project.configurations.shadowCommon]
     archiveClassifier = "dev-shadow"
 }

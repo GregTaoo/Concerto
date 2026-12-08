@@ -1,5 +1,6 @@
 package top.gregtao.concerto.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.GuiGraphics;
@@ -270,7 +271,7 @@ public class MusicPlayerScreen extends ConcertoScreen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         this.volumeControl.collapseIfClickedOutside(mouseX, mouseY);
-        if (button == 0 && this.isOverProgressBar(mouseX, mouseY) && this.seekProgress(mouseX, false)) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && this.isOverProgressBar(mouseX, mouseY) && this.seekProgress(mouseX, false)) {
             this.seekingProgress = true;
             return true;
         }
@@ -279,7 +280,7 @@ public class MusicPlayerScreen extends ConcertoScreen {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (this.seekingProgress && button == 0) {
+        if (this.seekingProgress && button == InputConstants.MOUSE_BUTTON_LEFT) {
             return this.seekProgress(mouseX, false);
         }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
@@ -287,7 +288,7 @@ public class MusicPlayerScreen extends ConcertoScreen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (this.seekingProgress && button == 0) {
+        if (this.seekingProgress && button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.seekingProgress = false;
             return this.seekProgress(mouseX, true);
         }

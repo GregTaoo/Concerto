@@ -1,5 +1,6 @@
 package top.gregtao.concerto.screen.modern.pane;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.player.LocalPlayer;
@@ -449,7 +450,7 @@ public class RoomsPane implements WorkspacePane {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.scrollbar.mouseClicked(mouseX, mouseY, button)) return true;
-        if (button != 0) return false;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return false;
         for (int i = this.clicks.size() - 1; i >= 0; i--) {
             if (this.clicks.get(i).getFirst().contains(mouseX, mouseY)) {
                 this.clicks.get(i).getSecond().run();

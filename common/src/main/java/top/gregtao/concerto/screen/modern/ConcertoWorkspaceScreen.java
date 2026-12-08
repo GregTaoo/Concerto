@@ -1,5 +1,6 @@
 package top.gregtao.concerto.screen.modern;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -636,7 +637,7 @@ public class ConcertoWorkspaceScreen extends UiScreen implements WorkspaceHost {
 
     @Override
     protected boolean onMouseClick(double mouseX, double mouseY, int button) {
-        if (button == 0 && this.toastRect.w() > 0 && this.toastRect.contains(mouseX, mouseY)) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && this.toastRect.w() > 0 && this.toastRect.contains(mouseX, mouseY)) {
             this.toastUntil = 0L;
             this.toastMessage = "";
             return true;
@@ -647,13 +648,13 @@ public class ConcertoWorkspaceScreen extends UiScreen implements WorkspaceHost {
         if (this.volumePopup.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
-        if (button == 0 && this.dockProgressHit.w() > 0 && this.dockProgressHit.contains(mouseX, mouseY)) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && this.dockProgressHit.w() > 0 && this.dockProgressHit.contains(mouseX, mouseY)) {
             if (this.seekDock(mouseX, false)) {
                 this.seekingDock = true;
                 return true;
             }
         }
-        if (button == 0) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             for (int i = this.shellClicks.size() - 1; i >= 0; i--) {
                 if (this.shellClicks.get(i).getFirst().contains(mouseX, mouseY)) {
                     this.shellClicks.get(i).getSecond().run();
@@ -672,7 +673,7 @@ public class ConcertoWorkspaceScreen extends UiScreen implements WorkspaceHost {
         if (this.volumePopup.mouseDragged(mouseX, mouseY, button)) {
             return true;
         }
-        if (this.seekingDock && button == 0) {
+        if (this.seekingDock && button == InputConstants.MOUSE_BUTTON_LEFT) {
             return this.seekDock(mouseX, false);
         }
         return this.currentPane().mouseDragged(mouseX, mouseY, button, dx, dy);
@@ -686,7 +687,7 @@ public class ConcertoWorkspaceScreen extends UiScreen implements WorkspaceHost {
         if (this.volumePopup.mouseReleased(button)) {
             return true;
         }
-        if (this.seekingDock && button == 0) {
+        if (this.seekingDock && button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.seekingDock = false;
             return this.seekDock(mouseX, true);
         }

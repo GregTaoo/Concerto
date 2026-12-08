@@ -1,5 +1,6 @@
 package top.gregtao.concerto.screen.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -97,7 +98,7 @@ public class ConcertoListWidget<T> extends ObjectSelectionList<ConcertoListWidge
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             if (ConcertoListWidget.this.handleEntryClick(this, mouseX, mouseY, button)) return true;
-            if (button == 0) {
+            if (button == InputConstants.MOUSE_BUTTON_LEFT) {
                 if (Util.getMillis() - this.lastClickTime < 250) {
                     ConcertoListWidget.this.onDoubleClicked(this);
                 } else {

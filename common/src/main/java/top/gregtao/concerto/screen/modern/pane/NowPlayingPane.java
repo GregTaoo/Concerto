@@ -1,5 +1,6 @@
 package top.gregtao.concerto.screen.modern.pane;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.network.chat.Component;
 import top.gregtao.concerto.core.api.Likeable;
 import top.gregtao.concerto.core.config.ClientConfig;
@@ -387,7 +388,7 @@ public class NowPlayingPane implements WorkspacePane {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return false;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return false;
         if (this.progressRect.w() > 0 && this.progressRect.contains(mouseX, mouseY)) {
             if (this.seekAt(mouseX, false)) {
                 this.seekingProgress = true;
@@ -405,7 +406,7 @@ public class NowPlayingPane implements WorkspacePane {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
-        if (this.seekingProgress && button == 0) {
+        if (this.seekingProgress && button == InputConstants.MOUSE_BUTTON_LEFT) {
             return this.seekAt(mouseX, false);
         }
         return false;
@@ -423,7 +424,7 @@ public class NowPlayingPane implements WorkspacePane {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (this.seekingProgress && button == 0) {
+        if (this.seekingProgress && button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.seekingProgress = false;
             return this.seekAt(mouseX, true);
         }

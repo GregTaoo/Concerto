@@ -1,5 +1,6 @@
 package top.gregtao.concerto.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractScrollArea;
@@ -234,7 +235,7 @@ public class MusicInfoScreen extends ConcertoScreen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0) this.lyricScrollbar.onRelease(mouseX, mouseY);
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) this.lyricScrollbar.onRelease(mouseX, mouseY);
         return super.mouseReleased(mouseX, mouseY, button);
     }
 

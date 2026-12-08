@@ -1,5 +1,6 @@
 package top.gregtao.concerto.screen.modern.pane;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
@@ -590,7 +591,7 @@ public class SettingsPane implements WorkspacePane {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.scrollbar.mouseClicked(mouseX, mouseY, button)) return true;
-        if (button != 0) return false;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return false;
         for (SliderBinding s : this.sliders) {
             if (s.rect().contains(mouseX, mouseY)) {
                 this.activeSlider = s;
@@ -610,7 +611,7 @@ public class SettingsPane implements WorkspacePane {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
         if (this.scrollbar.mouseDragged(mouseX, mouseY, button)) return true;
-        if (this.activeSlider != null && button == 0) {
+        if (this.activeSlider != null && button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.applySlider(this.activeSlider, mouseX);
             return true;
         }
@@ -620,7 +621,7 @@ public class SettingsPane implements WorkspacePane {
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (this.scrollbar.mouseReleased(button)) return true;
-        if (this.activeSlider != null && button == 0) {
+        if (this.activeSlider != null && button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.activeSlider = null;
             this.saveOptions();
             return true;

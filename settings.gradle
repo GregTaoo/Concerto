@@ -3,6 +3,7 @@ pluginManagement {
         maven { url "https://maven.fabricmc.net/" }
         maven { url "https://maven.architectury.dev/" }
         maven { url "https://maven.neoforged.net/releases/" }
+        maven { url "https://maven.minecraftforge.net/" }
         maven { url 'https://jitpack.io' }
         mavenCentral()
         gradlePluginPortal()
@@ -14,6 +15,7 @@ include("common")
 include("paper")
 include("velocity")
 include("fabric")
+include("forge")
 // no NeoForge for 1.20.1 (NeoForge starts at 1.20.2)
 
 rootProject.name = "concerto"

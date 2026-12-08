@@ -32,7 +32,8 @@ public class SettingsPane implements WorkspacePane {
         AUDIO("concerto.modern.settings.audio"),
         HUD("concerto.modern.settings.hud"),
         PLATFORMS("concerto.modern.settings.platforms"),
-        GENERAL("concerto.modern.settings.general");
+        GENERAL("concerto.modern.settings.general"),
+        ABOUT("concerto.modern.settings.about");
 
         public final String labelKey;
 
@@ -234,24 +235,28 @@ public class SettingsPane implements WorkspacePane {
                 rows.add(() -> this.actionRow(ui, 4, Component.translatable("concerto.modern.disable_modern").getString(),
                         Component.translatable("concerto.modern.classic_ui").getString(), mouseX, mouseY,
                         () -> this.host.exitPreviewToClassic(true)));
-                rows.add(() -> this.actionRow(ui, 5, Component.translatable("concerto.reset").getString(),
+                rows.add(() -> this.actionRow(ui, 5, Component.translatable("concerto.modern.reset_settings").getString(),
                         Component.translatable("concerto.reset").getString(), mouseX, mouseY, () -> {
                             ClientConfig.INSTANCE.resetOptions();
                             ClientConfig.INSTANCE.options.modernUi = true;
                             ClientConfig.INSTANCE.writeOptions();
-                            this.host.showToast(Component.translatable("concerto.reset").getString());
+                            this.host.showToast(Component.translatable("concerto.modern.reset_settings.done").getString());
                         }));
+            }
+            case ABOUT -> {
                 String open = Component.translatable("concerto.modern.open").getString();
-                String[][] links = {
+                rows.add(() -> this.actionRow(ui, 0, Component.translatable("concerto.report_bugs").getString(), open, mouseX, mouseY,
+                        () -> Util.getPlatform().openUri("https://github.com/GregTaoo/Concerto/issues")));
+                rows.add(() -> this.textRow(ui, 1, Component.translatable("concerto.thank_you").getString()));
+                String[][] donations = {
                         {"concerto.donate.afdian", "https://afdian.com/a/gregtao"},
-                        {"concerto.donate.bilibili", "https://space.bilibili.com/491552285"},
                         {"concerto.donate.ko-fi", "https://ko-fi.com/gregtao"},
-                        {"concerto.donate.supporters", "https://github.com/GregTaoo/Concerto/blob/dev/supporters.md"},
-                        {"concerto.report_bugs", "https://github.com/GregTaoo/Concerto/issues"}
+                        {"concerto.donate.bilibili", "https://space.bilibili.com/491552285"},
+                        {"concerto.donate.supporters", "https://github.com/GregTaoo/Concerto/blob/dev/supporters.md"}
                 };
-                for (int i = 0; i < links.length; i++) {
-                    int idx = 6 + i;
-                    String key = links[i][0], uri = links[i][1];
+                for (int i = 0; i < donations.length; i++) {
+                    int idx = 2 + i;
+                    String key = donations[i][0], uri = donations[i][1];
                     rows.add(() -> this.actionRow(ui, idx, Component.translatable(key).getString(), open, mouseX, mouseY,
                             () -> Util.getPlatform().openUri(uri)));
                 }
@@ -584,6 +589,13 @@ public class SettingsPane implements WorkspacePane {
             }
             sx += swSize + gap;
         }
+    }
+
+    private void textRow(UiGraphics ui, int idx, String text) {
+        UiRect r = this.rowRect(idx);
+        if (r.bottom() < this.viewport.y() || r.y() > this.viewport.bottom()) return;
+        ui.fill(r.x(), r.bottom() - 1, r.right(), r.bottom(), UiTheme.ROW_DIVIDER);
+        ui.drawEllipsizedText(text, r.x() + 2, ui.textCenterY(r), r.w() - 4, UiTheme.TEXT_SECONDARY, false);
     }
 
     private void actionRow(UiGraphics ui, int idx, String label, String btnText, int mx, int my, Runnable onClick) {

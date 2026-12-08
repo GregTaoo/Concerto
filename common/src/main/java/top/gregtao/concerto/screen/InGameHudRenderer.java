@@ -14,86 +14,23 @@ import top.gregtao.concerto.core.player.MusicPlayerHandler;
 import top.gregtao.concerto.core.room.MusicRoom;
 import top.gregtao.concerto.core.util.Vector2i;
 import top.gregtao.concerto.mixin.GuiGraphicsExtractorAccessor;
+import top.gregtao.concerto.screen.modern.compat.UiGraphics;
+import top.gregtao.concerto.screen.modern.ui.CurrentCover;
+import top.gregtao.concerto.screen.modern.ui.ScrollingText;
 import top.gregtao.concerto.screen.widget.URLImageWidget;
 import top.gregtao.concerto.util.ComponentUtil;
 
 public class InGameHudRenderer {
 
     public static ScrollingText MUSIC_DETAIL_SCROLL = new ScrollingText();
-    public static URLImageWidget COVER_IMAGE = new URLImageWidget(20, 20, 0, 0, null, false);
-
-    public static class ScrollingText {
-        public static int STOP_TICKS = 180;
-
-        private int width = 0, maxWidth = 0;
-        private float dx = 0, stopTicks = 0;
-        private boolean stop = false, go_back = false;
-
-        private void reset() {
-            this.dx = 0;
-            this.go_back = false;
-            this.stop = true;
-            this.stopTicks = STOP_TICKS;
-        }
-
-        public void setWidth(int width) {
-            if (width != this.width) this.reset();
-            this.width = width;
-        }
-
-        public void setMaxWidth(int maxWidth) {
-            // 强制 Unicode 字体时，该宽度经常小范围变动，因此设置容许范围
-            if (maxWidth > this.maxWidth + 5 || maxWidth < this.maxWidth - 5) this.reset();
-            this.maxWidth = maxWidth;
-        }
-
-        public void tick(float speed) {
-            if (this.width <= this.maxWidth) return;
-
-            float delta = speed * 40f / Math.max(1, Minecraft.getInstance().getFps());
-            if (this.stop) {
-                this.stopTicks -= delta;
-                if (this.stopTicks <= 0) {
-                    this.stop = false;
-                    this.go_back = !this.go_back;
-                }
-            } else {
-                float limit = this.go_back ? 0 : (this.maxWidth - this.width);
-                this.dx = this.go_back ? Math.min(limit, this.dx + delta) : Math.max(limit, this.dx - delta);
-                if (this.dx == limit) {
-                    this.stop = true;
-                    this.stopTicks = STOP_TICKS;
-                }
-            }
-        }
-
-        public int getDx() {
-            return this.width <= this.maxWidth ? (this.maxWidth - this.width) / 2 : (int) this.dx;
-        }
-    }
+    public static URLImageWidget COVER_IMAGE = new URLImageWidget(CurrentCover.IMAGE, 20, 20, false);
 
     public static void renderTimedScrollableText(
             GuiGraphicsExtractor context, Component text, TextAlignment align, int x, int y, int areaX, int areaWidth,
             long startMs, long currentMs, long endMs, int color, boolean shadow
     ) {
-        Minecraft client = Minecraft.getInstance();
-        int textWidth = client.font.width(text);
-
-        if (textWidth <= areaWidth) {
-            context.text(client.font, text, ComponentUtil.getTextRenderX(text, align, client.font, x), y, color, shadow);
-            return;
-        }
-
-        long duration = Math.max(1L, endMs - startMs);
-        float scrollingDuration = Math.max(1f, duration * 0.9f);
-        float progress = Math.max(0f, Math.min(1f, (currentMs - startMs) / scrollingDuration));
-        int offset = Math.round((areaWidth - textWidth) * progress);
-
-        context.enableScissor(areaX, y, areaX + areaWidth, y + client.font.lineHeight);
-        context.text(
-                client.font, text, areaX + offset, y, color, shadow
-        );
-        context.disableScissor();
+        new UiGraphics(context, Minecraft.getInstance().font).drawTimedScrollingText(
+                text, align, x, y, areaX, areaWidth, startMs, currentMs, endMs, color, shadow);
     }
 
     private static long getCurrentTimeMs() {
@@ -114,10 +51,6 @@ public class InGameHudRenderer {
     }
 
     public static void render(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        if (ClientConfig.INSTANCE.options.modernHud) {
-            top.gregtao.concerto.screen.modern.hud.ModernHudRenderer.render(context, mouseX, mouseY, delta, false);
-            return;
-        }
         Minecraft client = Minecraft.getInstance();
         if (MusicPlayer.INSTANCE.isPlaying()) {
 

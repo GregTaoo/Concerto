@@ -13,12 +13,12 @@ import top.gregtao.concerto.core.music.meta.music.MusicMetaData;
 import top.gregtao.concerto.core.player.MusicPlayer;
 import top.gregtao.concerto.core.player.MusicPlayerHandler;
 import top.gregtao.concerto.core.room.MusicRoom;
-import top.gregtao.concerto.screen.InGameHudRenderer;
 import top.gregtao.concerto.screen.modern.compat.UiGraphics;
+import top.gregtao.concerto.screen.modern.ui.CurrentCover;
+import top.gregtao.concerto.screen.modern.ui.RemoteImage;
 import top.gregtao.concerto.screen.modern.ui.UiIcons;
 import top.gregtao.concerto.screen.modern.ui.UiRect;
 import top.gregtao.concerto.screen.modern.ui.UiTheme;
-import top.gregtao.concerto.screen.widget.URLImageWidget;
 
 import java.util.Locale;
 
@@ -42,7 +42,7 @@ public final class ModernHudRenderer {
     private static final float[] MINI_BARS = new float[MINI_SPECTRUM_BANDS];
     private static final float[] MINI_PEAKS = new float[MINI_SPECTRUM_BANDS];
 
-    private static URLImageWidget squareCover = null;
+    private static final RemoteImage SQUARE_COVER = new RemoteImage(RemoteImage.MAX_TEXTURE_SIZE, RemoteImage.MAX_TEXTURE_SIZE);
     private static String squareCoverUrl = "";
 
     private static float coverRotation = 0f;
@@ -315,7 +315,7 @@ public final class ModernHudRenderer {
             int coverSz = card.h() - pad * 2; // 30x30 on 38px card -> exact 4px top/bottom/left padding
             UiRect coverRect = new UiRect(contentX, card.y() + pad, coverSz, coverSz);
             float rot = opt.coverImgRotate ? coverRotation : 0f;
-            ui.renderCover(InGameHudRenderer.COVER_IMAGE, coverRect, hasRealTrack, rot, mouseX, mouseY, delta);
+            ui.renderCover(CurrentCover.IMAGE, coverRect, hasRealTrack, rot);
             contentX = coverRect.right() + 6;
         }
 
@@ -376,21 +376,14 @@ public final class ModernHudRenderer {
         String url = (hasRealTrack && meta != null && meta.headPictureUrl() != null) ? meta.headPictureUrl() : "";
         if (!url.equals(squareCoverUrl)) {
             squareCoverUrl = url;
-            if (squareCover != null) {
-                squareCover.close();
-                squareCover = null;
-            }
-            if (!url.isEmpty()) {
-                squareCover = new URLImageWidget(coverRect.w(), coverRect.h(), coverRect.x(), coverRect.y(), url, false);
-                squareCover.loadImage(true, false);
-            }
+            SQUARE_COVER.close();
+            SQUARE_COVER.setUrl(url.isEmpty() ? null : url);
+            // Never download on the render thread: a cache miss would stall the frame (with retries)
+            SQUARE_COVER.loadAsync(true, false);
         }
         ui.fill(coverRect, UiTheme.SURFACE_SUBTLE);
-        if (hasRealTrack && squareCover != null) {
-            squareCover.setX(coverRect.x());
-            squareCover.setY(coverRect.y());
-            squareCover.setSize(coverRect.w(), coverRect.h());
-            squareCover.extractRenderState(ui.raw(), mouseX, mouseY, delta);
+        if (hasRealTrack && SQUARE_COVER.isReady()) {
+            ui.drawImage(SQUARE_COVER, coverRect);
         } else {
             UiIcons.drawNote(ui, coverRect.centerX(), coverRect.centerY(), 1, UiTheme.TEXT_MUTED);
         }
@@ -441,12 +434,12 @@ public final class ModernHudRenderer {
         int y1 = subLine.isEmpty() ? ui.textCenterY(box) : box.y() + 3;
         if (!mainLine.isEmpty()) {
             long[] t = lineTimes(MusicPlayer.INSTANCE.currentLyrics, nowMs, dur);
-            InGameHudRenderer.renderTimedScrollableText(ui.raw(), Component.literal(mainLine), align,
+            ui.drawTimedScrollingText(Component.literal(mainLine), align,
                     anchorX, y1, areaX, areaW, t[0], nowMs, t[1], mainCol, opt.textShadow);
         }
         if (!subLine.isEmpty()) {
             long[] t = lineTimes(MusicPlayer.INSTANCE.currentSubLyrics, nowMs, dur);
-            InGameHudRenderer.renderTimedScrollableText(ui.raw(), Component.literal(subLine), align,
+            ui.drawTimedScrollingText(Component.literal(subLine), align,
                     anchorX, y1 + 11, areaX, areaW, t[0], nowMs, t[1], subCol, opt.textShadow);
         }
         return box;

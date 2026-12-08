@@ -18,7 +18,6 @@ import top.gregtao.concerto.core.player.MusicPlayer;
 import top.gregtao.concerto.core.util.ConcertoRunner;
 import top.gregtao.concerto.core.util.JsonUtil;
 import top.gregtao.concerto.network.room.MusicRoomManager;
-import top.gregtao.concerto.screen.MusicAuditionScreen;
 import top.gregtao.concerto.screen.PresetRadiosScreen;
 import top.gregtao.concerto.util.CommandUtil;
 import top.gregtao.concerto.util.ComponentUtil;
@@ -33,6 +32,7 @@ public class ClientMusicNetworkHandler {
     }
 
     public static final Map<UUID, MusicDataPacket> WAIT_CONFIRMATION = new HashMap<>();
+    public static final Map<UUID, Music> WAIT_AUDITION = new HashMap<>();
 
     public static void removeFirst() {
         Iterator<Map.Entry<UUID, MusicDataPacket>> iterator = WAIT_CONFIRMATION.entrySet().iterator();
@@ -211,10 +211,10 @@ public class ClientMusicNetworkHandler {
         if (args.length != 3) return;
         try {
             if (args[0].equals("DEL")) {
-                MusicAuditionScreen.WAIT_AUDITION.remove(UUID.fromString(args[1]));
+                WAIT_AUDITION.remove(UUID.fromString(args[1]));
             } else if (args[0].equals("ADD")) {
                 Music music = MusicJsonParsers.from(JsonUtil.from(args[2]));
-                if (music != null) MusicAuditionScreen.WAIT_AUDITION.put(UUID.fromString(args[1]), music);
+                if (music != null) WAIT_AUDITION.put(UUID.fromString(args[1]), music);
             }
         } catch (IllegalArgumentException e) {
             ConcertoClient.LOGGER.error("Received an AuditionSyncDataPacket with illegal UUID: {}", args[1]);

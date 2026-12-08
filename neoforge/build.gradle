@@ -13,8 +13,8 @@ loom {
     }
 
     mods {
-        // Dev runs: put core's shadow jar into the same mod module as our classes
-        // (previously wired up by architectury-plugin's developmentNeoForge)
+        // Dev runs: group core's shadow jar (classes and lang/assets) with our
+        // classes as one mod (previously architectury-plugin's developmentNeoForge)
         register("concerto") {
             sourceSet sourceSets.main
             configuration configurations.common

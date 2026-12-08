@@ -2,19 +2,28 @@ plugins {
     id "com.github.johnrengelman.shadow" version "7.1.2"
 }
 
+configurations {
+    common
+    shadowCommon // Don't use shadow from the shadow plugin since it *excludes* files.
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+}
+
 loom {
     runs {
         configureEach {
             ideConfigGenerated(true)
         }
     }
-}
 
-configurations {
-    common
-    shadowCommon // Don't use shadow from the shadow plugin since it *excludes* files.
-    compileClasspath.extendsFrom common
-    runtimeClasspath.extendsFrom common
+    mods {
+        // Dev runs: group core's shadow jar (classes and lang/assets) with our
+        // classes as one mod (previously architectury-plugin's developmentFabric)
+        register("concerto") {
+            sourceSet sourceSets.main
+            configuration configurations.common
+        }
+    }
 }
 
 dependencies {

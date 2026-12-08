@@ -74,7 +74,7 @@ public class ConfirmActionModal implements WorkspacePane {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return true;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return true;
         if (!this.modalRect.contains(mouseX, mouseY)) {
             this.host.closeModal();
             return true;

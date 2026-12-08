@@ -1,5 +1,8 @@
 package top.gregtao.concerto.screen.modern.pane;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.Blaze3D;
+import java.net.URI;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
@@ -30,7 +33,8 @@ public class SettingsPane implements WorkspacePane {
         AUDIO("concerto.modern.settings.audio"),
         HUD("concerto.modern.settings.hud"),
         PLATFORMS("concerto.modern.settings.platforms"),
-        GENERAL("concerto.modern.settings.general");
+        GENERAL("concerto.modern.settings.general"),
+        ABOUT("concerto.modern.settings.about");
 
         public final String labelKey;
 
@@ -232,13 +236,31 @@ public class SettingsPane implements WorkspacePane {
                 rows.add(() -> this.actionRow(ui, 4, Component.translatable("concerto.modern.disable_modern").getString(),
                         Component.translatable("concerto.modern.classic_ui").getString(), mouseX, mouseY,
                         () -> this.host.exitPreviewToClassic(true)));
-                rows.add(() -> this.actionRow(ui, 5, Component.translatable("concerto.reset").getString(),
+                rows.add(() -> this.actionRow(ui, 5, Component.translatable("concerto.modern.reset_settings").getString(),
                         Component.translatable("concerto.reset").getString(), mouseX, mouseY, () -> {
                             ClientConfig.INSTANCE.resetOptions();
                             ClientConfig.INSTANCE.options.modernUi = true;
                             ClientConfig.INSTANCE.writeOptions();
-                            this.host.showToast(Component.translatable("concerto.reset").getString());
+                            this.host.showToast(Component.translatable("concerto.modern.reset_settings.done").getString());
                         }));
+            }
+            case ABOUT -> {
+                String open = Component.translatable("concerto.modern.open").getString();
+                rows.add(() -> this.actionRow(ui, 0, Component.translatable("concerto.report_bugs").getString(), open, mouseX, mouseY,
+                        () -> Blaze3D.openUri(URI.create("https://github.com/GregTaoo/Concerto/issues"))));
+                rows.add(() -> this.textRow(ui, 1, Component.translatable("concerto.thank_you").getString()));
+                String[][] donations = {
+                        {"concerto.donate.afdian", "https://afdian.com/a/gregtao"},
+                        {"concerto.donate.ko-fi", "https://ko-fi.com/gregtao"},
+                        {"concerto.donate.bilibili", "https://space.bilibili.com/491552285"},
+                        {"concerto.donate.supporters", "https://github.com/GregTaoo/Concerto/blob/dev/supporters.md"}
+                };
+                for (int i = 0; i < donations.length; i++) {
+                    int idx = 2 + i;
+                    String key = donations[i][0], uri = donations[i][1];
+                    rows.add(() -> this.actionRow(ui, idx, Component.translatable(key).getString(), open, mouseX, mouseY,
+                            () -> Blaze3D.openUri(URI.create(uri))));
+                }
             }
             default -> {}
         }
@@ -570,6 +592,13 @@ public class SettingsPane implements WorkspacePane {
         }
     }
 
+    private void textRow(UiGraphics ui, int idx, String text) {
+        UiRect r = this.rowRect(idx);
+        if (r.bottom() < this.viewport.y() || r.y() > this.viewport.bottom()) return;
+        ui.fill(r.x(), r.bottom() - 1, r.right(), r.bottom(), UiTheme.ROW_DIVIDER);
+        ui.drawEllipsizedText(text, r.x() + 2, ui.textCenterY(r), r.w() - 4, UiTheme.TEXT_SECONDARY, false);
+    }
+
     private void actionRow(UiGraphics ui, int idx, String label, String btnText, int mx, int my, Runnable onClick) {
         UiRect r = this.rowRect(idx);
         if (r.bottom() < this.viewport.y() || r.y() > this.viewport.bottom()) return;
@@ -590,7 +619,7 @@ public class SettingsPane implements WorkspacePane {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.scrollbar.mouseClicked(mouseX, mouseY, button)) return true;
-        if (button != 0) return false;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return false;
         for (SliderBinding s : this.sliders) {
             if (s.rect().contains(mouseX, mouseY)) {
                 this.activeSlider = s;
@@ -610,7 +639,7 @@ public class SettingsPane implements WorkspacePane {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
         if (this.scrollbar.mouseDragged(mouseX, mouseY, button)) return true;
-        if (this.activeSlider != null && button == 0) {
+        if (this.activeSlider != null && button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.applySlider(this.activeSlider, mouseX);
             return true;
         }
@@ -620,7 +649,7 @@ public class SettingsPane implements WorkspacePane {
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (this.scrollbar.mouseReleased(button)) return true;
-        if (this.activeSlider != null && button == 0) {
+        if (this.activeSlider != null && button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.activeSlider = null;
             this.saveOptions();
             return true;

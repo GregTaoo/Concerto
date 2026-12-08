@@ -1,5 +1,6 @@
 package top.gregtao.concerto.screen.modern.ui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import top.gregtao.concerto.ConcertoClient;
 import top.gregtao.concerto.core.config.ClientConfig;
 import top.gregtao.concerto.screen.modern.compat.UiGraphics;
@@ -70,7 +71,7 @@ public final class PixelVolumePopup {
     }
 
     public boolean mouseClicked(double mx, double my, int button) {
-        if (button != 0) return false;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return false;
         if (this.buttonRect.contains(mx, my)) {
             this.open = !this.open;
             return true;
@@ -88,7 +89,7 @@ public final class PixelVolumePopup {
     }
 
     public boolean mouseDragged(double mx, double my, int button) {
-        if (this.dragging && button == 0) {
+        if (this.dragging && button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.updateVolume(my, this.trackRect(this.popupRect()));
             return true;
         }
@@ -96,7 +97,7 @@ public final class PixelVolumePopup {
     }
 
     public boolean mouseReleased(int button) {
-        if (this.dragging && button == 0) {
+        if (this.dragging && button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.dragging = false;
             ClientConfig.INSTANCE.writeOptions();
             return true;

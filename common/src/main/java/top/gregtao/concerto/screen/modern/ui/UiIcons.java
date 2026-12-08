@@ -79,6 +79,17 @@ public final class UiIcons {
         }
     }
 
+    /** 7x5 pixel check mark: [cx-3..cx+4) x [cy-2..cy+3). */
+    public static void drawCheck(UiGraphics ui, int cx, int cy, int color) {
+        ui.fill(cx - 3, cy, cx - 2, cy + 1, color);
+        ui.fill(cx - 2, cy + 1, cx - 1, cy + 2, color);
+        ui.fill(cx - 1, cy + 2, cx, cy + 3, color);
+        ui.fill(cx, cy + 1, cx + 1, cy + 2, color);
+        ui.fill(cx + 1, cy, cx + 2, cy + 1, color);
+        ui.fill(cx + 2, cy - 1, cx + 3, cy, color);
+        ui.fill(cx + 3, cy - 2, cx + 4, cy - 1, color);
+    }
+
     /** Symmetric 6x6 pixel + icon: [cx-3..cx+3) x [cy-3..cy+3). */
     public static void drawPlus(UiGraphics ui, int cx, int cy, int color) {
         ui.fill(cx - 3, cy - 1, cx + 3, cy + 1, color);

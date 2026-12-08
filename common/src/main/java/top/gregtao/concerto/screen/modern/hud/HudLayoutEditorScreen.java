@@ -183,7 +183,7 @@ public class HudLayoutEditorScreen extends UiScreen {
 
     @Override
     protected boolean onMouseClick(double mouseX, double mouseY, int button) {
-        if (button != 0) return false;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return false;
         for (int i = this.clicks.size() - 1; i >= 0; i--) {
             if (this.clicks.get(i).getFirst().contains(mouseX, mouseY)) {
                 this.clicks.get(i).getSecond().run();
@@ -209,7 +209,7 @@ public class HudLayoutEditorScreen extends UiScreen {
 
     @Override
     protected boolean onMouseDrag(double mouseX, double mouseY, int button, double dx, double dy) {
-        if (this.dragging != null && button == 0) {
+        if (this.dragging != null && button == InputConstants.MOUSE_BUTTON_LEFT) {
             UiRect cur = this.dragging == Module.CARD ? this.cardRect : this.lyricsRect;
             this.applyPosition(this.dragging, (int) mouseX - this.dragOffsetX, (int) mouseY - this.dragOffsetY,
                     cur.w(), cur.h(), true);
@@ -220,7 +220,7 @@ public class HudLayoutEditorScreen extends UiScreen {
 
     @Override
     protected boolean onMouseRelease(double mouseX, double mouseY, int button) {
-        if (this.dragging != null && button == 0) {
+        if (this.dragging != null && button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.dragging = null;
             this.snappedCenterX = false;
             return true;

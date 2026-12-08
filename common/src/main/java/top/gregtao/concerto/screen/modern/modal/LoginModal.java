@@ -16,7 +16,7 @@ import top.gregtao.concerto.core.util.Pair;
 import top.gregtao.concerto.screen.modern.ConcertoWorkspaceScreen.OnlineSource;
 import top.gregtao.concerto.screen.modern.compat.UiGraphics;
 import top.gregtao.concerto.screen.modern.ui.*;
-import top.gregtao.concerto.screen.widget.URLImageWidget;
+import top.gregtao.concerto.screen.modern.ui.RemoteImage;
 import top.gregtao.concerto.util.QRCodeRenderer;
 
 import java.net.http.HttpResponse;
@@ -51,7 +51,7 @@ public class LoginModal implements WorkspacePane {
     private Method activeMethod;
     private EditBox field1;
     private EditBox field2;
-    private URLImageWidget qrWidget;
+    private RemoteImage qrImage;
 
     private volatile String qrKey = null;
     private volatile boolean qrLoading = false;
@@ -83,7 +83,7 @@ public class LoginModal implements WorkspacePane {
         host.registerEditBox(this.field1);
         host.registerEditBox(this.field2);
 
-        this.qrWidget = new URLImageWidget(100, 100, 0, 0, null, false);
+        this.qrImage = new RemoteImage(RemoteImage.MAX_TEXTURE_SIZE, RemoteImage.MAX_TEXTURE_SIZE);
         this.selectMethod(this.activeMethod);
     }
 
@@ -91,10 +91,10 @@ public class LoginModal implements WorkspacePane {
     public void onDeactivate(WorkspaceHost host) {
         if (this.field1 != null) host.removeEditBox(this.field1);
         if (this.field2 != null) host.removeEditBox(this.field2);
-        if (this.qrWidget != null) this.qrWidget.close();
+        if (this.qrImage != null) this.qrImage.close();
         this.field1 = null;
         this.field2 = null;
-        this.qrWidget = null;
+        this.qrImage = null;
     }
 
     private boolean isQrMethod(Method m) {
@@ -135,10 +135,11 @@ public class LoginModal implements WorkspacePane {
                     key = QQMusicApiClient.INSTANCE.getQQLoginQRLink();
                     pngBytes = key != null ? QQMusicApiClient.INSTANCE.openQQLoginApi().url(key).get(HttpResponse.BodyHandlers.ofByteArray()).body() : null;
                 }
-                if (key != null && pngBytes != null && this.qrWidget != null) {
+                RemoteImage qr = this.qrImage; // may be cleared concurrently by onDeactivate
+                if (key != null && pngBytes != null && qr != null) {
                     String dataUrl = "data:image/png;base64," + Base64.getEncoder().encodeToString(pngBytes);
-                    this.qrWidget.setUrl(dataUrl);
-                    this.qrWidget.loadImage(false, false);
+                    qr.setUrl(dataUrl);
+                    qr.load(false, false);
                     this.qrKey = key;
                     this.statusText = Component.translatable("concerto.modern.qr_waiting").getString();
                 } else {
@@ -395,7 +396,7 @@ public class LoginModal implements WorkspacePane {
 
             int qrSize = Math.min(96, inner.bottom() - bodyY - 40);
             UiRect qrBox = new UiRect(inner.centerX() - qrSize / 2, bodyY, qrSize, qrSize);
-            ui.renderCover(this.qrWidget, qrBox, this.qrKey != null, mouseX, mouseY, delta);
+            ui.renderCover(this.qrImage, qrBox, this.qrKey != null);
             ui.drawCenteredText(this.statusText, inner.centerX(), qrBox.bottom() + 6, UiTheme.TEXT_SECONDARY, false);
             UiRect refBtn = new UiRect(inner.centerX() - 40, inner.bottom() - UiTheme.CONTROL_HEIGHT, 80, UiTheme.CONTROL_HEIGHT);
             ui.drawButton(refBtn, Component.translatable("concerto.refresh").getString(),
@@ -437,7 +438,7 @@ public class LoginModal implements WorkspacePane {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return true;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return true;
         if (!this.modalRect.contains(mouseX, mouseY)) {
             this.host.closeModal();
             return true;

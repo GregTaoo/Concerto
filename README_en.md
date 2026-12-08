@@ -6,7 +6,7 @@
     <a href="https://modrinth.com/mod/A0VZd1kW"><img src="https://img.shields.io/modrinth/dt/A0VZd1kW?logo=modrinth&label=Modrinth" alt="Modrinth Downloads"></a>
     <a href="https://github.com/GregTaoo/Concerto/releases"><img src="https://img.shields.io/github/v/release/GregTaoo/Concerto?logo=github&label=Release" alt="GitHub Release"></a>
     <img src="https://img.shields.io/badge/Minecraft-1.20.1%20--%2026.3-62b47a?logo=minecraft" alt="Minecraft 1.20.1 - 26.3">
-    <img src="https://img.shields.io/badge/Platforms-Fabric%20%7C%20NeoForge%20%7C%20Paper%20%7C%20Velocity-8a2be2" alt="Fabric | NeoForge | Paper | Velocity">
+    <img src="https://img.shields.io/badge/Platforms-Fabric%20%7C%20NeoForge%20%7C%20Forge%20%7C%20Paper%20%7C%20Velocity-8a2be2" alt="Fabric | NeoForge | Forge | Paper | Velocity">
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue" alt="License"></a>
   </p>
   <p>English | <a href="README.md">简体中文</a></p>
@@ -43,18 +43,18 @@ Concerto plays music inside Minecraft from NetEase Cloud Music, QQ Music, KuGou 
 - **Audio engine.** MP3, OGG Vorbis/Opus, FLAC, WAV, M4A/AAC, and AIFF; seeking in streamed audio; EBU R128 loudness normalization; JavaSound and OpenAL output backends with automatic fallback.
 - **Music rooms.** Members hear the same track at the same position, including pauses and seeks. Rooms can be named, listed publicly, and joined from the room browser.
 - **Server queue.** A KTV-style shared request queue with skip voting and preset playlists for idle periods.
-- **Server deployment.** Fabric and NeoForge dedicated servers, Paper plugin servers, and Velocity proxies.
+- **Server deployment.** Fabric, NeoForge, and Forge dedicated servers, Paper plugin servers, and Velocity proxies.
 
 ## Compatibility
 
-| Minecraft | Fabric | NeoForge | Paper | Java |
-| --- | :---: | :---: | :---: | :---: |
-| 1.20.1 | Yes | - | Yes | 17+ |
-| 1.20.6 | Yes | Yes | Yes | 21+ |
-| 1.21.1 | Yes | Yes | Yes | 21+ |
-| 1.21.6 | Yes | Yes | Yes | 21+ |
-| 1.21.11 | Yes | Yes | Yes | 21+ |
-| 26.1.2 / 26.2 / 26.3 | Yes | Yes | Yes | 25+ |
+| Minecraft | Fabric | NeoForge | Forge | Paper | Java |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| 1.20.1 | Yes | - | Yes | Yes | 17+ |
+| 1.20.6 | Yes | Yes | - | Yes | 21+ |
+| 1.21.1 | Yes | Yes | - | Yes | 21+ |
+| 1.21.6 | Yes | Yes | - | Yes | 21+ |
+| 1.21.11 | Yes | Yes | - | Yes | 21+ |
+| 26.1.2 / 26.2 / 26.3 | Yes | Yes | - | Yes | 25+ |
 
 A single Velocity plugin build covers every Minecraft version listed above.
 
@@ -66,6 +66,7 @@ Download builds from [Modrinth](https://modrinth.com/mod/A0VZd1kW), CurseForge, 
 | --- | --- | --- |
 | Fabric client or server | `Concerto-mc<version>-fabric-<mod version>.jar` and [Fabric API](https://modrinth.com/mod/fabric-api) | `mods/` |
 | NeoForge client or server | `Concerto-mc<version>-neoforge-<mod version>.jar` | `mods/` |
+| Forge client or server (1.20.1 only) | `Concerto-mc<version>-forge-<mod version>.jar` | `mods/` |
 | Paper server | `Concerto-mc<version>-paper-<mod version>.jar` | `plugins/` |
 | Velocity proxy | `Concerto-velocity-<mod version>.jar` | `plugins/` on the proxy |
 
@@ -346,7 +347,7 @@ Concerto has its own volume. With `playerVolumeFollowsMaster` enabled, the effec
 Seeking within audio that has already been buffered is immediate. Seeking further into a streamed track requires the data up to that position; for sources that cannot be read from an arbitrary offset, Concerto has to read through it first.
 
 **Which side should I install on a Paper server with modded clients?**
-Install the Paper plugin on the server and the Fabric or NeoForge mod on clients. The plugin provides rooms, sharing, the server queue, and administration commands.
+Install the Paper plugin on the server and the Fabric, NeoForge, or Forge mod on clients. The plugin provides rooms, sharing, the server queue, and administration commands.
 
 **How do I recover from a stuck player?**
 Run `/concerto restart`. If that does not help, close the game and delete `Concerto/musics.json`, which clears only the saved playlist.
@@ -359,7 +360,7 @@ The repository is organized as a Gradle multi-module project with one branch per
 | --- | --- |
 | `core` | Platform-independent playback engine, music source clients, rooms, and server queue |
 | `common` | Shared Minecraft client code: screens, HUD, commands, networking |
-| `fabric`, `neoforge` | Loader entry points |
+| `fabric`, `neoforge`, `forge` | Loader entry points (`forge` is 1.20.1 only) |
 | `paper`, `velocity` | Server and proxy plugins |
 
 ```shell

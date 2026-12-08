@@ -200,6 +200,14 @@ jobs:
            echo "neoforge_cf_mc=$CF_MINECRAFT_VERSION" >> $GITHUB_OUTPUT
            echo "neoforge_name=neoforge-${SHORTER_VERSION}-mc${MC_VER}" >> $GITHUB_OUTPUT
            echo "neoforge_display=Concerto ${SHORTER_VERSION} for NeoForge ${MC_VER}" >> $GITHUB_OUTPUT
+          # 必须放在 neoforge 之后：文件名 "neoforge" 也包含 "forge"
+          elif echo "$FNAME" | grep -iq "forge"; then
+           echo "forge_file=$FILE" >> $GITHUB_OUTPUT
+           echo "forge_mc=$MC_VER" >> $GITHUB_OUTPUT
+           echo "forge_gv=$GV_ARRAY" >> $GITHUB_OUTPUT
+           echo "forge_cf_mc=$CF_MINECRAFT_VERSION" >> $GITHUB_OUTPUT
+           echo "forge_name=forge-${SHORTER_VERSION}-mc${MC_VER}" >> $GITHUB_OUTPUT
+           echo "forge_display=Concerto ${SHORTER_VERSION} for Forge ${MC_VER}" >> $GITHUB_OUTPUT
           elif echo "$FNAME" | grep -iq "paper"; then
            echo "paper_file=$FILE" >> $GITHUB_OUTPUT
            echo "paper_mc=$MC_VER" >> $GITHUB_OUTPUT
@@ -229,12 +237,13 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           FABRIC_FILE: ${{ steps.build-run.outputs.fabric_file }}
           NEOFORGE_FILE: ${{ steps.build-run.outputs.neoforge_file }}
+          FORGE_FILE: ${{ steps.build-run.outputs.forge_file }}
           PAPER_FILE: ${{ steps.build-run.outputs.paper_file }}
           VELOCITY_FILE: ${{ steps.build-run.outputs.velocity_file }}
         run: |
           set -euo pipefail
           files=()
-          for file in "$FABRIC_FILE" "$NEOFORGE_FILE" "$PAPER_FILE" "$VELOCITY_FILE"; do
+          for file in "$FABRIC_FILE" "$NEOFORGE_FILE" "$FORGE_FILE" "$PAPER_FILE" "$VELOCITY_FILE"; do
             if [ -n "$file" ]; then
               files+=("$file")
             fi
@@ -286,6 +295,28 @@ jobs:
           loaders: '["neoforge"]'
           game-versions: ${{ steps.build-run.outputs.neoforge_gv }}
           files: ${{ steps.build-run.outputs.neoforge_file }}
+
+      # --- 分开上传: Forge ---
+      - name: Check Forge on Modrinth
+        id: modrinth-forge
+        if: steps.build-run.outputs.forge_file != ''
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: bash .ci/.github/scripts/modrinth-idempotency.sh "${{ steps.build-run.outputs.forge_file }}" A0VZd1kW "${{ steps.build-run.outputs.forge_name }}"
+
+      - name: Publish Forge to Modrinth
+        if: steps.modrinth-forge.outputs.should_upload == 'true'
+        uses: cloudnode-pro/modrinth-publish@v2
+        with:
+          token: ${{ secrets.MODRINTH_TOKEN }}
+          project: A0VZd1kW
+          name: ${{ steps.build-run.outputs.forge_display }}
+          version: ${{ steps.build-run.outputs.forge_name }}
+          version-type: ${{ github.event.release.prerelease && 'beta' || 'release' }}
+          changelog: ${{ github.event.release.body }}
+          loaders: '["forge"]'
+          game-versions: ${{ steps.build-run.outputs.forge_gv }}
+          files: ${{ steps.build-run.outputs.forge_file }}
 
       # --- 分开上传: Paper ---
       - name: Check Paper on Modrinth
@@ -369,6 +400,25 @@ jobs:
           release_type: ${{ github.event.release.prerelease && 'beta' || 'release' }}
           game_versions: ${{ steps.build-run.outputs.neoforge_cf_mc }},NeoForge,9638
 
+      - name: Check Forge on CurseForge
+        id: curseforge-forge
+        if: steps.build-run.outputs.forge_file != ''
+        run: bash .ci/.github/scripts/curseforge-idempotency.sh "${{ steps.build-run.outputs.forge_file }}" 1086212
+
+      - name: Publish Forge to CurseForge
+        if: steps.curseforge-forge.outputs.should_upload == 'true'
+        uses: itsmeow/curseforge-upload@v3
+        with:
+          token: ${{ secrets.CURSEFORGE_API_TOKEN }}
+          project_id: 1086212
+          game_endpoint: minecraft
+          file_path: ${{ steps.build-run.outputs.forge_file }}
+          display_name: ${{ steps.build-run.outputs.forge_display }}
+          changelog: ${{ github.event.release.body }}
+          changelog_type: markdown
+          release_type: ${{ github.event.release.prerelease && 'beta' || 'release' }}
+          game_versions: ${{ steps.build-run.outputs.forge_cf_mc }},Forge,9638
+
       # Paper uses CurseForge's Bukkit endpoint and its dedicated plugin project.
       - name: Check Paper on CurseForge
         id: curseforge-paper
@@ -400,6 +450,9 @@ jobs:
           fi
           if [ -n "${{ steps.build-run.outputs.neoforge_file }}" ]; then
             echo "- **NeoForge**: Processed ${{ steps.build-run.outputs.neoforge_display }} (${{ steps.build-run.outputs.neoforge_name }}; published or already present)" >> $GITHUB_STEP_SUMMARY
+          fi
+          if [ -n "${{ steps.build-run.outputs.forge_file }}" ]; then
+            echo "- **Forge**: Processed ${{ steps.build-run.outputs.forge_display }} (${{ steps.build-run.outputs.forge_name }}; published or already present)" >> $GITHUB_STEP_SUMMARY
           fi
           if [ -n "${{ steps.build-run.outputs.paper_file }}" ]; then
             echo "- **Paper**: Processed ${{ steps.build-run.outputs.paper_display }} (${{ steps.build-run.outputs.paper_name }}; published or already present)" >> $GITHUB_STEP_SUMMARY

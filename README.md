@@ -6,7 +6,7 @@
     <a href="https://modrinth.com/mod/A0VZd1kW"><img src="https://img.shields.io/modrinth/dt/A0VZd1kW?logo=modrinth&label=Modrinth" alt="Modrinth 下载量"></a>
     <a href="https://github.com/GregTaoo/Concerto/releases"><img src="https://img.shields.io/github/v/release/GregTaoo/Concerto?logo=github&label=Release" alt="GitHub Release"></a>
     <img src="https://img.shields.io/badge/Minecraft-1.20.1%20--%2026.3-62b47a?logo=minecraft" alt="Minecraft 1.20.1 - 26.3">
-    <img src="https://img.shields.io/badge/平台-Fabric%20%7C%20NeoForge%20%7C%20Paper%20%7C%20Velocity-8a2be2" alt="Fabric | NeoForge | Paper | Velocity">
+    <img src="https://img.shields.io/badge/平台-Fabric%20%7C%20NeoForge%20%7C%20Forge%20%7C%20Paper%20%7C%20Velocity-8a2be2" alt="Fabric | NeoForge | Forge | Paper | Velocity">
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue" alt="License"></a>
   </p>
   <p><a href="README_en.md">English</a> | 简体中文</p>
@@ -43,18 +43,18 @@ Concerto 可在 Minecraft 中播放网易云音乐、QQ 音乐、酷狗音乐、
 - **音频引擎**：支持 MP3、OGG Vorbis/Opus、FLAC、WAV、M4A/AAC 和 AIFF；流媒体可拖动定位；支持 EBU R128 响度均衡；提供 JavaSound 与 OpenAL 两种输出后端，并可自动回退。
 - **音乐室**：房间成员同步收听同一首歌的同一进度，暂停与跳转同样同步。房间可命名、公开展示，并可从房间列表直接加入。
 - **服务器点歌**：KTV 式的全服共享点歌队列，支持投票切歌，空闲时播放预设歌单。
-- **服务端部署**：支持 Fabric / NeoForge 专用服务器、Paper 插件服及 Velocity 代理。
+- **服务端部署**：支持 Fabric / NeoForge / Forge 专用服务器、Paper 插件服及 Velocity 代理。
 
 ## 版本支持
 
-| Minecraft | Fabric | NeoForge | Paper | Java |
-| --- | :---: | :---: | :---: | :---: |
-| 1.20.1 | 支持 | - | 支持 | 17+ |
-| 1.20.6 | 支持 | 支持 | 支持 | 21+ |
-| 1.21.1 | 支持 | 支持 | 支持 | 21+ |
-| 1.21.6 | 支持 | 支持 | 支持 | 21+ |
-| 1.21.11 | 支持 | 支持 | 支持 | 21+ |
-| 26.1.2 / 26.2 / 26.3 | 支持 | 支持 | 支持 | 25+ |
+| Minecraft | Fabric | NeoForge | Forge | Paper | Java |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| 1.20.1 | 支持 | - | 支持 | 支持 | 17+ |
+| 1.20.6 | 支持 | 支持 | - | 支持 | 21+ |
+| 1.21.1 | 支持 | 支持 | - | 支持 | 21+ |
+| 1.21.6 | 支持 | 支持 | - | 支持 | 21+ |
+| 1.21.11 | 支持 | 支持 | - | 支持 | 21+ |
+| 26.1.2 / 26.2 / 26.3 | 支持 | 支持 | - | 支持 | 25+ |
 
 Velocity 插件为单一构建，适用于上表中的全部 Minecraft 版本。
 
@@ -66,6 +66,7 @@ Velocity 插件为单一构建，适用于上表中的全部 Minecraft 版本。
 | --- | --- | --- |
 | Fabric 客户端或服务端 | `Concerto-mc<版本>-fabric-<模组版本>.jar` 及 [Fabric API](https://modrinth.com/mod/fabric-api) | `mods/` |
 | NeoForge 客户端或服务端 | `Concerto-mc<版本>-neoforge-<模组版本>.jar` | `mods/` |
+| Forge 客户端或服务端（仅 1.20.1） | `Concerto-mc<版本>-forge-<模组版本>.jar` | `mods/` |
 | Paper 服务端 | `Concerto-mc<版本>-paper-<模组版本>.jar` | `plugins/` |
 | Velocity 代理 | `Concerto-velocity-<模组版本>.jar` | 代理端的 `plugins/` |
 
@@ -346,7 +347,7 @@ Concerto 使用独立音量。启用 `playerVolumeFollowsMaster` 时，实际音
 在已缓冲范围内跳转是即时的。跳转到流媒体中更靠后的位置需要先获取该位置之前的数据；对于无法从任意位置读取的来源，Concerto 需要先顺序读取到目标位置。
 
 **Paper 服务器配合模组客户端时应如何安装？**
-服务端安装 Paper 插件，客户端安装 Fabric 或 NeoForge 模组。插件提供音乐室、歌曲分享、服务器点歌及管理命令。
+服务端安装 Paper 插件，客户端安装 Fabric、NeoForge 或 Forge 模组。插件提供音乐室、歌曲分享、服务器点歌及管理命令。
 
 **播放器卡住无法恢复怎么办？**
 执行 `/concerto restart`。若仍无效，请关闭游戏后删除 `Concerto/musics.json`，该操作只会清空已保存的歌单。
@@ -359,7 +360,7 @@ Concerto 使用独立音量。启用 `playerVolumeFollowsMaster` 时，实际音
 | --- | --- |
 | `core` | 与平台无关的播放引擎、音乐平台客户端、音乐室与服务器点歌 |
 | `common` | 共享的 Minecraft 客户端代码：界面、HUD、命令、网络 |
-| `fabric`、`neoforge` | 加载器入口 |
+| `fabric`、`neoforge`、`forge` | 加载器入口（`forge` 仅 1.20.1） |
 | `paper`、`velocity` | 服务端与代理端插件 |
 
 ```shell

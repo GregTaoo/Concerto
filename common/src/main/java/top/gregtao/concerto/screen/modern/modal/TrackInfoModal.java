@@ -2,7 +2,7 @@ package top.gregtao.concerto.screen.modern.modal;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import top.gregtao.concerto.core.api.Likeable;
 import top.gregtao.concerto.core.music.Music;
 import top.gregtao.concerto.core.music.MusicTimestamp;
@@ -17,7 +17,7 @@ import top.gregtao.concerto.network.MusicDataPacket;
 import top.gregtao.concerto.network.room.ServerMusicAgentManager;
 import top.gregtao.concerto.screen.modern.compat.UiGraphics;
 import top.gregtao.concerto.screen.modern.ui.*;
-import top.gregtao.concerto.screen.widget.URLImageWidget;
+import top.gregtao.concerto.screen.modern.ui.RemoteImage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +30,7 @@ public class TrackInfoModal implements WorkspacePane {
 
     private final WorkspaceHost host;
     private final Music music;
-    private final URLImageWidget coverWidget;
+    private final RemoteImage cover;
     private final List<String> lyricLines = new ArrayList<>();
     private final List<Pair<UiRect, Runnable>> clicks = new ArrayList<>();
 
@@ -42,13 +42,13 @@ public class TrackInfoModal implements WorkspacePane {
     public TrackInfoModal(WorkspaceHost host, Music music) {
         this.host = host;
         this.music = music;
-        this.coverWidget = new URLImageWidget(64, 64, 0, 0, null, false);
+        this.cover = new RemoteImage(RemoteImage.MAX_TEXTURE_SIZE, RemoteImage.MAX_TEXTURE_SIZE);
         ConcertoRunner.run(() -> {
             if (!music.isMetaLoaded()) music.load();
             MusicMetaData meta = music.getMeta();
             if (meta != null && meta.headPictureUrl() != null && !meta.headPictureUrl().isEmpty()) {
-                this.coverWidget.setUrl(meta.headPictureUrl());
-                this.coverWidget.loadImage(true, false);
+                this.cover.setUrl(meta.headPictureUrl());
+                this.cover.load(true, false);
             }
             try {
                 Pair<Lyrics, Lyrics> pair = music.getLyrics();
@@ -71,7 +71,7 @@ public class TrackInfoModal implements WorkspacePane {
 
     @Override
     public void onDeactivate(WorkspaceHost host) {
-        this.coverWidget.close();
+        this.cover.close();
     }
 
     @Override
@@ -110,8 +110,8 @@ public class TrackInfoModal implements WorkspacePane {
 
         int coverSz = Math.min(left.w() - 4, Math.min(92, left.h() - 52));
         if (coverSz >= 32) {
-            ui.renderCover(this.coverWidget, new UiRect(left.centerX() - coverSz / 2, left.y(), coverSz, coverSz),
-                    meta != null && meta.headPictureUrl() != null && !meta.headPictureUrl().isEmpty(), mouseX, mouseY, delta);
+            ui.renderCover(this.cover, new UiRect(left.centerX() - coverSz / 2, left.y(), coverSz, coverSz),
+                    meta != null && meta.headPictureUrl() != null && !meta.headPictureUrl().isEmpty());
         }
         int my = left.y() + coverSz + 8;
         if (meta != null) {
@@ -204,7 +204,7 @@ public class TrackInfoModal implements WorkspacePane {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return true;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return true;
         if (this.scrollbar.mouseClicked(mouseX, mouseY, button)) return true;
         if (!this.modalRect.contains(mouseX, mouseY)) {
             this.host.closeModal();
@@ -237,7 +237,7 @@ public class TrackInfoModal implements WorkspacePane {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+        if (keyCode == InputConstants.KEY_ESCAPE) {
             this.host.closeModal();
             return true;
         }

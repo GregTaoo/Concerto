@@ -11,7 +11,6 @@ import top.gregtao.concerto.core.player.MusicPlayer;
 import top.gregtao.concerto.core.player.MusicPlayerHandler;
 import top.gregtao.concerto.core.room.MusicRoom;
 import top.gregtao.concerto.network.ClientMusicNetworkHandler;
-import top.gregtao.concerto.screen.MusicAuditionScreen;
 
 @Mixin(Minecraft.class)
 public class MinecraftMixin {
@@ -20,7 +19,7 @@ public class MinecraftMixin {
     public void disconnectInject(Screen disconnectionScreen, boolean transferring, CallbackInfo ci) {
         ConcertoClient.serverAvailable = false;
         ClientMusicNetworkHandler.WAIT_CONFIRMATION.clear();
-        MusicAuditionScreen.WAIT_AUDITION.clear();
+        ClientMusicNetworkHandler.WAIT_AUDITION.clear();
         MusicRoom.CLIENT_ROOM = null;
         if (MusicPlayerHandler.INSTANCE != null) {
             MusicPlayerHandler.INSTANCE.setPaused(true);

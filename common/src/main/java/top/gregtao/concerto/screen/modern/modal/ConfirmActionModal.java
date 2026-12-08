@@ -2,7 +2,7 @@ package top.gregtao.concerto.screen.modern.modal;
 
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import top.gregtao.concerto.core.util.Pair;
 import top.gregtao.concerto.screen.modern.compat.UiGraphics;
 import top.gregtao.concerto.screen.modern.ui.*;
@@ -74,7 +74,7 @@ public class ConfirmActionModal implements WorkspacePane {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return true;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return true;
         if (!this.modalRect.contains(mouseX, mouseY)) {
             this.host.closeModal();
             return true;
@@ -90,11 +90,11 @@ public class ConfirmActionModal implements WorkspacePane {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+        if (keyCode == InputConstants.KEY_ESCAPE) {
             this.host.closeModal();
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+        if (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER) {
             this.confirm();
             return true;
         }

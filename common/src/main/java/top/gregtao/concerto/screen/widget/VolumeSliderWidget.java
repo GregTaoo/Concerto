@@ -1,5 +1,6 @@
 package top.gregtao.concerto.screen.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -40,7 +41,7 @@ public class VolumeSliderWidget extends AbstractWidget {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (!this.active || !this.visible || button != 0 || !this.isMouseOver(mouseX, mouseY)) {
+        if (!this.active || !this.visible || button != InputConstants.MOUSE_BUTTON_LEFT || !this.isMouseOver(mouseX, mouseY)) {
             return false;
         }
         this.dragging = true;
@@ -50,7 +51,7 @@ public class VolumeSliderWidget extends AbstractWidget {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (!this.dragging || button != 0) {
+        if (!this.dragging || button != InputConstants.MOUSE_BUTTON_LEFT) {
             return false;
         }
         this.updateVolume(mouseY);
@@ -59,7 +60,7 @@ public class VolumeSliderWidget extends AbstractWidget {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (this.dragging && button == 0) {
+        if (this.dragging && button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.dragging = false;
             ClientConfig.INSTANCE.writeOptions();
             return true;

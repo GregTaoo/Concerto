@@ -4,7 +4,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import top.gregtao.concerto.core.config.ClientConfig;
 import top.gregtao.concerto.core.util.Pair;
 import top.gregtao.concerto.screen.modern.compat.UiGraphics;
@@ -185,7 +185,7 @@ public class HudLayoutEditorScreen extends UiScreen {
 
     @Override
     protected boolean onMouseClick(double mouseX, double mouseY, int button) {
-        if (button != 0) return false;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return false;
         for (int i = this.clicks.size() - 1; i >= 0; i--) {
             if (this.clicks.get(i).getFirst().contains(mouseX, mouseY)) {
                 this.clicks.get(i).getSecond().run();
@@ -211,7 +211,7 @@ public class HudLayoutEditorScreen extends UiScreen {
 
     @Override
     protected boolean onMouseDrag(double mouseX, double mouseY, int button, double dx, double dy) {
-        if (this.dragging != null && button == 0) {
+        if (this.dragging != null && button == InputConstants.MOUSE_BUTTON_LEFT) {
             UiRect cur = this.dragging == Module.CARD ? this.cardRect : this.lyricsRect;
             this.applyPosition(this.dragging, (int) mouseX - this.dragOffsetX, (int) mouseY - this.dragOffsetY,
                     cur.w(), cur.h(), true);
@@ -222,7 +222,7 @@ public class HudLayoutEditorScreen extends UiScreen {
 
     @Override
     protected boolean onMouseRelease(double mouseX, double mouseY, int button) {
-        if (this.dragging != null && button == 0) {
+        if (this.dragging != null && button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.dragging = null;
             this.snappedCenterX = false;
             return true;
@@ -232,7 +232,7 @@ public class HudLayoutEditorScreen extends UiScreen {
 
     @Override
     protected boolean onKeyPress(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+        if (keyCode == InputConstants.KEY_ESCAPE) {
             ClientConfig.INSTANCE.writeOptions();
             this.onClose();
             return true;
@@ -240,10 +240,10 @@ public class HudLayoutEditorScreen extends UiScreen {
         int step = hasShiftDown() ? 5 : 1;
         UiRect cur = this.selected == Module.CARD ? this.cardRect : this.lyricsRect;
         return switch (keyCode) {
-            case GLFW.GLFW_KEY_LEFT -> { this.applyPosition(this.selected, cur.x() - step, cur.y(), cur.w(), cur.h(), false); yield true; }
-            case GLFW.GLFW_KEY_RIGHT -> { this.applyPosition(this.selected, cur.x() + step, cur.y(), cur.w(), cur.h(), false); yield true; }
-            case GLFW.GLFW_KEY_UP -> { this.applyPosition(this.selected, cur.x(), cur.y() - step, cur.w(), cur.h(), false); yield true; }
-            case GLFW.GLFW_KEY_DOWN -> { this.applyPosition(this.selected, cur.x(), cur.y() + step, cur.w(), cur.h(), false); yield true; }
+            case InputConstants.KEY_LEFT -> { this.applyPosition(this.selected, cur.x() - step, cur.y(), cur.w(), cur.h(), false); yield true; }
+            case InputConstants.KEY_RIGHT -> { this.applyPosition(this.selected, cur.x() + step, cur.y(), cur.w(), cur.h(), false); yield true; }
+            case InputConstants.KEY_UP -> { this.applyPosition(this.selected, cur.x(), cur.y() - step, cur.w(), cur.h(), false); yield true; }
+            case InputConstants.KEY_DOWN -> { this.applyPosition(this.selected, cur.x(), cur.y() + step, cur.w(), cur.h(), false); yield true; }
             default -> false;
         };
     }

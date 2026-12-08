@@ -1,5 +1,6 @@
 package top.gregtao.concerto.screen.modern.pane;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.player.LocalPlayer;
@@ -13,7 +14,6 @@ import top.gregtao.concerto.network.ClientMusicNetworkHandler;
 import top.gregtao.concerto.network.MusicDataPacket;
 import top.gregtao.concerto.network.room.MusicRoomManager;
 import top.gregtao.concerto.network.room.ServerMusicAgentManager;
-import top.gregtao.concerto.screen.MusicAuditionScreen;
 import top.gregtao.concerto.screen.modern.compat.UiGraphics;
 import top.gregtao.concerto.screen.modern.ui.*;
 
@@ -105,7 +105,7 @@ public class RoomsPane implements WorkspacePane {
         for (SubTab tab : SubTab.values()) {
             String lbl = Component.translatable(tab.labelKey).getString();
             int count = tab == SubTab.CONFIRM ? ClientMusicNetworkHandler.WAIT_CONFIRMATION.size()
-                    : (tab == SubTab.AUDIT ? MusicAuditionScreen.WAIT_AUDITION.size() : 0);
+                    : (tab == SubTab.AUDIT ? ClientMusicNetworkHandler.WAIT_AUDITION.size() : 0);
             if (count > 0) lbl = lbl + " (" + count + ")";
             int w = ui.fontWidth(lbl) + 10;
             if (x + w > tabsMaxRight) w = Math.max(32, tabsMaxRight - x);
@@ -233,10 +233,22 @@ public class RoomsPane implements WorkspacePane {
             }));
 
             int rightBound = quitBtn.x() - 4;
+            if (!agent && MusicRoom.CLIENT_ROOM != null) {
+                String uuid = MusicRoom.CLIENT_ROOM.uuid.toString();
+                String copyLbl = Component.translatable("concerto.modern.room.copy_uuid").getString();
+                int cw = Math.max(50, ui.fontWidth(copyLbl) + 14);
+                UiRect copyBtn = new UiRect(rightBound - cw, y, cw, UiTheme.CONTROL_HEIGHT);
+                ui.drawButton(copyBtn, copyLbl, copyBtn.contains(mouseX, mouseY), false, true);
+                this.clicks.add(Pair.of(copyBtn, () -> {
+                    Minecraft.getInstance().keyboardHandler.setClipboard(uuid);
+                    this.host.showToast(Component.translatable("concerto.room.uuid_copied").getString());
+                }));
+                rightBound = copyBtn.x() - 4;
+            }
             if (canEdit) {
                 String joinLbl = Component.translatable("concerto.room.joinable").getString();
                 int jw = Math.max(50, ui.fontWidth(joinLbl) + 14);
-                UiRect joinToggle = new UiRect(quitBtn.x() - jw - 4, y, jw, UiTheme.CONTROL_HEIGHT);
+                UiRect joinToggle = new UiRect(rightBound - jw, y, jw, UiTheme.CONTROL_HEIGHT);
                 ui.drawButton(joinToggle, joinLbl, joinToggle.contains(mouseX, mouseY), room.joinable, true);
                 this.clicks.add(Pair.of(joinToggle, () -> MusicRoom.clientSetRoomInfo(null, room.visible, !room.joinable)));
 
@@ -384,7 +396,7 @@ public class RoomsPane implements WorkspacePane {
 
     private void renderAuditSubTab(UiGraphics ui, UiRect body, int mouseX, int mouseY) {
         int y = body.y();
-        boolean hasItems = !MusicAuditionScreen.WAIT_AUDITION.isEmpty();
+        boolean hasItems = !ClientMusicNetworkHandler.WAIT_AUDITION.isEmpty();
         String rejLbl = Component.translatable("concerto.reject.all").getString();
         int rejW = Math.max(58, ui.fontWidth(rejLbl) + 14);
         UiRect rejAll = new UiRect(body.right() - rejW, y, rejW, UiTheme.CONTROL_HEIGHT);
@@ -392,23 +404,23 @@ public class RoomsPane implements WorkspacePane {
         if (hasItems) {
             this.clicks.add(Pair.of(rejAll, () -> {
                 this.sendCommand("concerto-server audit reject all");
-                MusicAuditionScreen.WAIT_AUDITION.clear();
+                ClientMusicNetworkHandler.WAIT_AUDITION.clear();
             }));
         }
         ui.drawText(Component.translatable("concerto.screen.audition"), body.x(), ui.textCenterY(rejAll), UiTheme.TEXT_SECONDARY, false);
 
         List<Pair<UUID, Music>> entries = new ArrayList<>();
-        MusicAuditionScreen.WAIT_AUDITION.forEach((id, m) -> entries.add(Pair.of(id, m)));
+        ClientMusicNetworkHandler.WAIT_AUDITION.forEach((id, m) -> entries.add(Pair.of(id, m)));
         this.renderUuidQueue(ui, new UiRect(body.x(), y + UiTheme.CONTROL_HEIGHT + 8, body.w(),
                         Math.max(20, body.bottom() - (y + UiTheme.CONTROL_HEIGHT + 8))),
                 entries, mouseX, mouseY,
                 id -> {
                     this.sendCommand("concerto-server audit " + id);
-                    MusicAuditionScreen.WAIT_AUDITION.remove(id);
+                    ClientMusicNetworkHandler.WAIT_AUDITION.remove(id);
                 },
                 id -> {
                     this.sendCommand("concerto-server audit reject " + id);
-                    MusicAuditionScreen.WAIT_AUDITION.remove(id);
+                    ClientMusicNetworkHandler.WAIT_AUDITION.remove(id);
                 });
     }
 
@@ -449,7 +461,7 @@ public class RoomsPane implements WorkspacePane {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.scrollbar.mouseClicked(mouseX, mouseY, button)) return true;
-        if (button != 0) return false;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return false;
         for (int i = this.clicks.size() - 1; i >= 0; i--) {
             if (this.clicks.get(i).getFirst().contains(mouseX, mouseY)) {
                 this.clicks.get(i).getSecond().run();

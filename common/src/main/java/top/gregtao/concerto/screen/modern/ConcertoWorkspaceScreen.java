@@ -1,10 +1,12 @@
 package top.gregtao.concerto.screen.modern;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import top.gregtao.concerto.screen.modern.ui.CurrentCover;
 import top.gregtao.concerto.util.ConcertoOptions;
 import top.gregtao.concerto.core.api.MusicJsonParsers;
 import top.gregtao.concerto.core.api.UnsafeMusicException;
@@ -19,8 +21,6 @@ import top.gregtao.concerto.core.player.PlayerPermissions;
 import top.gregtao.concerto.core.util.Pair;
 import top.gregtao.concerto.network.ClientMusicNetworkHandler;
 import top.gregtao.concerto.screen.ConcertoIndexScreen;
-import top.gregtao.concerto.screen.InGameHudRenderer;
-import top.gregtao.concerto.screen.MusicAuditionScreen;
 import top.gregtao.concerto.screen.modern.compat.UiGraphics;
 import top.gregtao.concerto.screen.modern.compat.UiScreen;
 import top.gregtao.concerto.screen.modern.modal.ConfirmActionModal;
@@ -482,7 +482,7 @@ public class ConcertoWorkspaceScreen extends UiScreen implements WorkspaceHost {
         for (int i = 0; i < tabs.length; i++) {
             String lbl = Component.translatable(tabs[i].titleKey).getString();
             if (tabs[i] == WorkspaceTab.ROOMS) {
-                int pending = ClientMusicNetworkHandler.WAIT_CONFIRMATION.size() + MusicAuditionScreen.WAIT_AUDITION.size();
+                int pending = ClientMusicNetworkHandler.WAIT_CONFIRMATION.size() + ClientMusicNetworkHandler.WAIT_AUDITION.size();
                 if (pending > 0) lbl = lbl + " (" + pending + ")";
             }
             widths[i] = ui.fontWidth(lbl) + 14;
@@ -495,7 +495,7 @@ public class ConcertoWorkspaceScreen extends UiScreen implements WorkspaceHost {
             WorkspaceTab tab = tabs[i];
             String lbl = Component.translatable(tab.titleKey).getString();
             if (tab == WorkspaceTab.ROOMS) {
-                int pending = ClientMusicNetworkHandler.WAIT_CONFIRMATION.size() + MusicAuditionScreen.WAIT_AUDITION.size();
+                int pending = ClientMusicNetworkHandler.WAIT_CONFIRMATION.size() + ClientMusicNetworkHandler.WAIT_AUDITION.size();
                 if (pending > 0) lbl = lbl + " (" + pending + ")";
             }
             int w = Math.max(28, widths[i] + extraPad);
@@ -543,7 +543,7 @@ public class ConcertoWorkspaceScreen extends UiScreen implements WorkspaceHost {
         int thumbSz = 24;
         UiRect thumb = new UiRect(inner.x(), inner.centerY() - thumbSz / 2, thumbSz, thumbSz);
         Music current = MusicPlayerHandler.INSTANCE.getCurrentMusic();
-        ui.renderCover(InGameHudRenderer.COVER_IMAGE, thumb, current != null, mouseX, mouseY, delta);
+        ui.renderCover(CurrentCover.IMAGE, thumb, current != null);
 
         // Right: pixel-drawn icon controls (prev, play/pause, next, [volume rendered separately])
         boolean hasTrack = current != null && (MusicPlayer.INSTANCE.started || MusicPlayer.INSTANCE.isOpened());
@@ -636,7 +636,7 @@ public class ConcertoWorkspaceScreen extends UiScreen implements WorkspaceHost {
 
     @Override
     protected boolean onMouseClick(double mouseX, double mouseY, int button) {
-        if (button == 0 && this.toastRect.w() > 0 && this.toastRect.contains(mouseX, mouseY)) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && this.toastRect.w() > 0 && this.toastRect.contains(mouseX, mouseY)) {
             this.toastUntil = 0L;
             this.toastMessage = "";
             return true;
@@ -647,13 +647,13 @@ public class ConcertoWorkspaceScreen extends UiScreen implements WorkspaceHost {
         if (this.volumePopup.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
-        if (button == 0 && this.dockProgressHit.w() > 0 && this.dockProgressHit.contains(mouseX, mouseY)) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && this.dockProgressHit.w() > 0 && this.dockProgressHit.contains(mouseX, mouseY)) {
             if (this.seekDock(mouseX, false)) {
                 this.seekingDock = true;
                 return true;
             }
         }
-        if (button == 0) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             for (int i = this.shellClicks.size() - 1; i >= 0; i--) {
                 if (this.shellClicks.get(i).getFirst().contains(mouseX, mouseY)) {
                     this.shellClicks.get(i).getSecond().run();
@@ -672,7 +672,7 @@ public class ConcertoWorkspaceScreen extends UiScreen implements WorkspaceHost {
         if (this.volumePopup.mouseDragged(mouseX, mouseY, button)) {
             return true;
         }
-        if (this.seekingDock && button == 0) {
+        if (this.seekingDock && button == InputConstants.MOUSE_BUTTON_LEFT) {
             return this.seekDock(mouseX, false);
         }
         return this.currentPane().mouseDragged(mouseX, mouseY, button, dx, dy);
@@ -686,7 +686,7 @@ public class ConcertoWorkspaceScreen extends UiScreen implements WorkspaceHost {
         if (this.volumePopup.mouseReleased(button)) {
             return true;
         }
-        if (this.seekingDock && button == 0) {
+        if (this.seekingDock && button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.seekingDock = false;
             return this.seekDock(mouseX, true);
         }

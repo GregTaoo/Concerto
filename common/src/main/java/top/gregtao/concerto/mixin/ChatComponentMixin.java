@@ -18,7 +18,9 @@ import top.gregtao.concerto.core.util.ConcertoRunner;
 import top.gregtao.concerto.core.util.JsonUtil;
 import top.gregtao.concerto.network.ClientMusicNetworkHandler;
 import top.gregtao.concerto.network.MusicDataPacket;
+import top.gregtao.concerto.core.config.ClientConfig;
 import top.gregtao.concerto.screen.InGameHudRenderer;
+import top.gregtao.concerto.screen.modern.hud.ModernHudRenderer;
 
 import java.util.Base64;
 import java.util.regex.Matcher;
@@ -63,6 +65,10 @@ public class ChatComponentMixin {
 
     @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;III)V", at = @At("HEAD"))
     public void renderInject(GuiGraphics context, int currentTick, int mouseX, int mouseY, CallbackInfo ci) {
-        InGameHudRenderer.render(context, mouseX, mouseY, currentTick);
+        if (ClientConfig.INSTANCE.options.modernHud) {
+            ModernHudRenderer.render(context, mouseX, mouseY, currentTick, false);
+        } else {
+            InGameHudRenderer.render(context, mouseX, mouseY, currentTick);
+        }
     }
 }

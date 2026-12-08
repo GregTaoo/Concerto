@@ -1,6 +1,8 @@
-architectury {
-    platformSetupLoomIde()
-    forge()
+configurations {
+    common
+    shadowCommon // Don't use shadow from the shadow plugin since it *excludes* files.
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
 }
 
 loom {
@@ -8,28 +10,43 @@ loom {
         // Forge 1.20.1 reads mixin configs from the jar manifest, not mods.toml
         mixinConfig "concerto.mixins.json"
     }
-}
 
-configurations {
-    common
-    shadowCommon // Don't use shadow from the shadow plugin since it *excludes* files.
-    compileClasspath.extendsFrom common
-    runtimeClasspath.extendsFrom common
-    developmentForge.extendsFrom common
+    runs {
+        configureEach {
+            ideConfigGenerated(true)
+        }
+    }
+
+    mods {
+        // Dev runs: group core's shadow jar (classes and lang/assets) with our
+        // classes as one mod (previously architectury-plugin's developmentForge)
+        register("concerto") {
+            sourceSet sourceSets.main
+            configuration configurations.common
+        }
+    }
 }
 
 dependencies {
     forge "net.minecraftforge:forge:${rootProject.minecraft_version}-${rootProject.forge_version}"
-    // Remove the next line if you don't want to depend on the API
-    // modApi "dev.architectury:architectury-forge:${rootProject.architectury_version}"
 
-    common(project(path: ":common", configuration: "namedElements")) { transitive false }
-    shadowCommon(project(path: ":common", configuration: "transformProductionForge")) { transitive = false }
+    // IDE-only view of common; the classes themselves are compiled from source below
+    compileOnly(project(path: ":common", configuration: "namedElements")) { transitive false }
     common(project(path: ":core", configuration: "shadow")) { transitive false }
     shadowCommon(files(project(":core").tasks.named("shadowJar")))
 }
 
+// common is not shipped as its own jar: its sources and resources are compiled
+// straight into this loader module, so mixins are remapped by this module's remapJar
+def commonProject = project(":common")
+
+tasks.named("compileJava", JavaCompile) {
+    source(commonProject.sourceSets.main.java)
+}
+
 processResources {
+    from(commonProject.sourceSets.main.resources)
+
     inputs.property "version", project.version
     inputs.property "loaderVersion", rootProject.forge_version
     inputs.property "mcVersion", rootProject.minecraft_version
@@ -45,7 +62,6 @@ processResources {
 
 shadowJar {
     exclude "fabric.mod.json"
-    exclude "architectury.common.json"
 
     configurations = [project.configurations.shadowCommon]
     archiveClassifier = "dev-shadow"

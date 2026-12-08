@@ -1,5 +1,6 @@
 package top.gregtao.concerto.screen.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -56,7 +57,7 @@ public class MainPlaylistWidget extends MetadataListWidget<MainPlaylistWidget.En
 
     @Override
     protected boolean handleEntryClick(ConcertoListWidget<Entry>.Entry entry, double mouseX, double mouseY, int button) {
-        if (button != 0 || mouseX < this.actionStartX || mouseY < this.actionY || mouseY >= this.actionY + ACTION_BUTTON_WIDTH) return false;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT || mouseX < this.actionStartX || mouseY < this.actionY || mouseY >= this.actionY + ACTION_BUTTON_WIDTH) return false;
         int actionIndex = (int) (mouseX - this.actionStartX) / ACTION_BUTTON_WIDTH;
         if (actionIndex < 0 || actionIndex >= this.actionCount) return false;
         if (actionIndex == 0) {
@@ -78,7 +79,7 @@ public class MainPlaylistWidget extends MetadataListWidget<MainPlaylistWidget.En
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         ConcertoListWidget<MainPlaylistWidget.Entry>.Entry entry = this.getEntryAtPosition(mouseX, mouseY);
-        if (button == 0 && PlayerPermissions.canReorderMusicList()
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && PlayerPermissions.canReorderMusicList()
                 && mouseX < this.getRowRight() - 3 - this.actionCount() * ACTION_BUTTON_WIDTH
                 && entry != null) {
             boolean handled = super.mouseClicked(mouseX, mouseY, button);
@@ -91,7 +92,7 @@ public class MainPlaylistWidget extends MetadataListWidget<MainPlaylistWidget.En
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (button == 0 && this.draggedEntry != null) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && this.draggedEntry != null) {
             this.dragging = true;
             this.dropBeforeUuid = this.getDropBeforeUuid(mouseX, mouseY);
             return true;
@@ -101,7 +102,7 @@ public class MainPlaylistWidget extends MetadataListWidget<MainPlaylistWidget.En
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0 && this.draggedEntry != null) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && this.draggedEntry != null) {
             ConcertoListWidget<MainPlaylistWidget.Entry>.Entry source = this.draggedEntry;
             this.draggedEntry = null;
             if (this.dragging && PlayerPermissions.canReorderMusicList()) {

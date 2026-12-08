@@ -1,5 +1,6 @@
 package top.gregtao.concerto.screen.modern.ui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import top.gregtao.concerto.screen.modern.compat.UiGraphics;
 
 /**
@@ -82,7 +83,7 @@ public final class UiScrollbar {
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0 || !this.isScrollable()) return false;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT || !this.isScrollable()) return false;
         if (!this.hitRect().contains(mouseX, mouseY)) return false;
 
         int ty = this.thumbTop();
@@ -98,7 +99,7 @@ public final class UiScrollbar {
     }
 
     public boolean mouseDragged(double mouseX, double mouseY, int button) {
-        if (this.dragging && button == 0) {
+        if (this.dragging && button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.applyDrag(mouseY);
             return true;
         }
@@ -106,7 +107,7 @@ public final class UiScrollbar {
     }
 
     public boolean mouseReleased(int button) {
-        if (this.dragging && button == 0) {
+        if (this.dragging && button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.dragging = false;
             return true;
         }

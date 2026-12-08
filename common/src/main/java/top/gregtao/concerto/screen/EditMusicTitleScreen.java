@@ -6,7 +6,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.function.Consumer;
 
@@ -46,7 +46,7 @@ public class EditMusicTitleScreen extends ConcertoScreen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_ENTER && this.titleInput.isFocused()) {
+        if (event.key() == InputConstants.KEY_RETURN && this.titleInput.isFocused()) {
             this.save();
             return true;
         }

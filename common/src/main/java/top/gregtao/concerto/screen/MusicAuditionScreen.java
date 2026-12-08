@@ -7,19 +7,18 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.Permissions;
+import top.gregtao.concerto.network.ClientMusicNetworkHandler;
 import top.gregtao.concerto.core.music.Music;
 import top.gregtao.concerto.core.util.Pair;
 import top.gregtao.concerto.screen.widget.ConcertoListWidget;
 import top.gregtao.concerto.screen.widget.MusicWithUUIDListWidget;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 public class MusicAuditionScreen extends ConcertoScreen {
 
-    public static final Map<UUID, Music> WAIT_AUDITION = new HashMap<>();
 
     private MusicWithUUIDListWidget widget;
 
@@ -32,7 +31,7 @@ public class MusicAuditionScreen extends ConcertoScreen {
     }
 
     public void refresh() {
-        this.widget.reset(toPairList(WAIT_AUDITION), null);
+        this.widget.reset(toPairList(ClientMusicNetworkHandler.WAIT_AUDITION), null);
     }
 
     @Override

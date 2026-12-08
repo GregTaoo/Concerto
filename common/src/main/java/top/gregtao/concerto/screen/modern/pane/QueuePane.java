@@ -1,5 +1,6 @@
 package top.gregtao.concerto.screen.modern.pane;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
@@ -272,7 +273,7 @@ public class QueuePane implements WorkspacePane {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.scrollbar.mouseClicked(mouseX, mouseY, button)) return true;
-        if (button != 0) return false;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return false;
         if (this.inputRect.contains(mouseX, mouseY) && this.filterBox != null) {
             this.host.focusEditBox(this.filterBox);
             return false; // allow EditBox to position cursor too
@@ -300,7 +301,7 @@ public class QueuePane implements WorkspacePane {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
         if (this.scrollbar.mouseDragged(mouseX, mouseY, button)) return true;
-        if (button == 0 && this.draggedId != null && PlayerPermissions.canReorderMusicList()) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && this.draggedId != null && PlayerPermissions.canReorderMusicList()) {
             if (!this.dragging && Math.abs(mouseY - this.dragStartY) >= 5.0) {
                 this.dragging = true;
             }
@@ -315,7 +316,7 @@ public class QueuePane implements WorkspacePane {
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (this.scrollbar.mouseReleased(button)) return true;
-        if (button == 0 && this.draggedId != null) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && this.draggedId != null) {
             UUID source = this.draggedId;
             boolean wasDragging = this.dragging;
             UUID before = this.dropBeforeId;

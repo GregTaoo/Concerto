@@ -3,13 +3,18 @@ package top.gregtao.concerto.screen.modern.compat;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import org.joml.Matrix3x2fStack;
 import top.gregtao.concerto.core.config.ClientConfig;
+import top.gregtao.concerto.core.enums.TextAlignment;
+import top.gregtao.concerto.screen.modern.ui.RemoteImage;
 import top.gregtao.concerto.screen.modern.ui.UiIcons;
 import top.gregtao.concerto.screen.modern.ui.UiRect;
 import top.gregtao.concerto.screen.modern.ui.UiTheme;
-import top.gregtao.concerto.screen.widget.URLImageWidget;
+import top.gregtao.concerto.util.ComponentUtil;
 
 /**
  * Backend-agnostic 2D pixel-art drawing facade over Minecraft's GuiGraphics.
@@ -123,6 +128,11 @@ public final class UiGraphics {
         if (active && enabled) {
             this.fill(r.x() + 2, r.bottom() - 2, r.right() - 2, r.bottom(), UiTheme.ACCENT);
         }
+    }
+
+    /** Draws a player's skin face (with hat layer) as a size x size square. */
+    public void drawPlayerFace(PlayerInfo info, int x, int y, int size) {
+        PlayerFaceRenderer.draw(this.raw, info.getSkin(), x, y, size);
     }
 
     /**
@@ -269,25 +279,53 @@ public final class UiGraphics {
     }
 
     /**
+     * Draws a loaded {@link RemoteImage} scaled into {@code rect}. Does nothing while the image is not ready.
+     */
+    public void drawImage(RemoteImage image, UiRect rect) {
+        if (image == null || !image.isReady() || rect.w() <= 0 || rect.h() <= 0) return;
+        int tw = image.textureWidth(), th = image.textureHeight();
+        this.raw.blit(RenderPipelines.GUI_TEXTURED, image.textureId(), rect.x(), rect.y(), 0, 0,
+                rect.w(), rect.h(), tw, th, tw, th);
+    }
+
+    /**
+     * Draws a single line of text; if it is wider than {@code areaWidth} it scrolls across the area in sync with
+     * the time window [startMs, endMs] (used for timed lyric lines).
+     */
+    public void drawTimedScrollingText(Component text, TextAlignment align, int x, int y, int areaX, int areaWidth,
+                                       long startMs, long currentMs, long endMs, int color, boolean shadow) {
+        int textWidth = this.font.width(text);
+        if (textWidth <= areaWidth) {
+            this.raw.drawString(this.font, text, ComponentUtil.getTextRenderX(text, align, this.font, x), y, color, shadow);
+            return;
+        }
+        long duration = Math.max(1L, endMs - startMs);
+        float scrollingDuration = Math.max(1f, duration * 0.9f);
+        float progress = Math.max(0f, Math.min(1f, (currentMs - startMs) / scrollingDuration));
+        int offset = Math.round((areaWidth - textWidth) * progress);
+
+        this.raw.enableScissor(areaX, y, areaX + areaWidth, y + this.font.lineHeight);
+        this.raw.drawString(this.font, text, areaX + offset, y, color, shadow);
+        this.raw.disableScissor();
+    }
+
+    /**
      * Renders album cover art or a clean pixel music-note placeholder when no image is loaded.
      */
-    public void renderCover(URLImageWidget cover, UiRect frame, boolean hasTrack, int mouseX, int mouseY, float delta) {
-        this.renderCover(cover, frame, hasTrack, 0f, mouseX, mouseY, delta);
+    public void renderCover(RemoteImage cover, UiRect frame, boolean hasTrack) {
+        this.renderCover(cover, frame, hasTrack, 0f);
     }
 
     /**
      * Renders album cover art with optional 2D disc rotation (pure GuiGraphics 2D pose, Vulkan-safe).
      */
-    public void renderCover(URLImageWidget cover, UiRect frame, boolean hasTrack, float rotationDeg, int mouseX, int mouseY, float delta) {
+    public void renderCover(RemoteImage cover, UiRect frame, boolean hasTrack, float rotationDeg) {
         boolean circular = hasTrack && cover != null && ClientConfig.INSTANCE.options.coverImgInCircle;
         if (!circular) {
             this.fillSurface(frame, UiTheme.SURFACE_SUBTLE, UiTheme.BORDER);
         }
         UiRect inner = circular ? frame : frame.inset(1);
-        if (hasTrack && cover != null && inner.w() > 4 && inner.h() > 4) {
-            cover.setX(inner.x());
-            cover.setY(inner.y());
-            cover.setSize(inner.w(), inner.h());
+        if (hasTrack && cover != null && cover.isReady() && inner.w() > 4 && inner.h() > 4) {
             if (rotationDeg != 0f) {
                 Matrix3x2fStack pose = this.raw.pose();
                 pose.pushMatrix();
@@ -296,10 +334,10 @@ public final class UiGraphics {
                 pose.translate(cx, cy);
                 pose.rotate(rotationDeg * (float) Math.PI / 180f);
                 pose.translate(-cx, -cy);
-                cover.render(this.raw, mouseX, mouseY, delta);
+                this.drawImage(cover, inner);
                 pose.popMatrix();
             } else {
-                cover.render(this.raw, mouseX, mouseY, delta);
+                this.drawImage(cover, inner);
             }
         } else {
             int scale = frame.w() >= 64 ? 3 : (frame.w() >= 36 ? 2 : 1);

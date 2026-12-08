@@ -5,7 +5,6 @@ import net.minecraft.client.gui.screens.Screen;
 import top.gregtao.concerto.core.music.Music;
 import top.gregtao.concerto.core.music.list.Playlist;
 import top.gregtao.concerto.screen.modern.ConcertoWorkspaceScreen;
-import top.gregtao.concerto.screen.widget.MainPlaylistWidget;
 
 import java.nio.file.Path;
 import java.util.List;

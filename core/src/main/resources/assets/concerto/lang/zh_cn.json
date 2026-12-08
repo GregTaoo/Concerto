@@ -411,6 +411,8 @@
   "concerto.modern.toast.added": "已加入队列：%s",
   "concerto.modern.toast.renamed": "已重命名：%s",
   "concerto.modern.toast.copied": "已复制链接到剪贴板",
+  "concerto.modern.open": "打开",
+  "concerto.modern.room.copy_uuid": "复制 ID",
   "concerto.modern.login_title": "登录",
   "concerto.modern.qr_waiting": "请使用手机扫码登录",
   "concerto.modern.status.online": "在线",

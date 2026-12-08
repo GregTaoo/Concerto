@@ -411,6 +411,8 @@
   "concerto.modern.toast.added": "Added to queue: %s",
   "concerto.modern.toast.renamed": "Renamed: %s",
   "concerto.modern.toast.copied": "Link copied to clipboard",
+  "concerto.modern.open": "Open",
+  "concerto.modern.room.copy_uuid": "Copy ID",
   "concerto.modern.login_title": "Login",
   "concerto.modern.qr_waiting": "Scan QR code to log in",
   "concerto.modern.status.online": "Online",

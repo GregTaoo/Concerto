@@ -233,10 +233,22 @@ public class RoomsPane implements WorkspacePane {
             }));
 
             int rightBound = quitBtn.x() - 4;
+            if (!agent && MusicRoom.CLIENT_ROOM != null) {
+                String uuid = MusicRoom.CLIENT_ROOM.uuid.toString();
+                String copyLbl = Component.translatable("concerto.modern.room.copy_uuid").getString();
+                int cw = Math.max(50, ui.fontWidth(copyLbl) + 14);
+                UiRect copyBtn = new UiRect(rightBound - cw, y, cw, UiTheme.CONTROL_HEIGHT);
+                ui.drawButton(copyBtn, copyLbl, copyBtn.contains(mouseX, mouseY), false, true);
+                this.clicks.add(Pair.of(copyBtn, () -> {
+                    Minecraft.getInstance().keyboardHandler.setClipboard(uuid);
+                    this.host.showToast(Component.translatable("concerto.room.uuid_copied").getString());
+                }));
+                rightBound = copyBtn.x() - 4;
+            }
             if (canEdit) {
                 String joinLbl = Component.translatable("concerto.room.joinable").getString();
                 int jw = Math.max(50, ui.fontWidth(joinLbl) + 14);
-                UiRect joinToggle = new UiRect(quitBtn.x() - jw - 4, y, jw, UiTheme.CONTROL_HEIGHT);
+                UiRect joinToggle = new UiRect(rightBound - jw, y, jw, UiTheme.CONTROL_HEIGHT);
                 ui.drawButton(joinToggle, joinLbl, joinToggle.contains(mouseX, mouseY), room.joinable, true);
                 this.clicks.add(Pair.of(joinToggle, () -> MusicRoom.clientSetRoomInfo(null, room.visible, !room.joinable)));
 

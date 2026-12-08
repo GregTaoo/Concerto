@@ -1,6 +1,7 @@
 package top.gregtao.concerto.screen.modern.pane;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
@@ -240,6 +241,20 @@ public class SettingsPane implements WorkspacePane {
                             ClientConfig.INSTANCE.writeOptions();
                             this.host.showToast(Component.translatable("concerto.reset").getString());
                         }));
+                String open = Component.translatable("concerto.modern.open").getString();
+                String[][] links = {
+                        {"concerto.donate.afdian", "https://afdian.com/a/gregtao"},
+                        {"concerto.donate.bilibili", "https://space.bilibili.com/491552285"},
+                        {"concerto.donate.ko-fi", "https://ko-fi.com/gregtao"},
+                        {"concerto.donate.supporters", "https://github.com/GregTaoo/Concerto/blob/dev/supporters.md"},
+                        {"concerto.report_bugs", "https://github.com/GregTaoo/Concerto/issues"}
+                };
+                for (int i = 0; i < links.length; i++) {
+                    int idx = 6 + i;
+                    String key = links[i][0], uri = links[i][1];
+                    rows.add(() -> this.actionRow(ui, idx, Component.translatable(key).getString(), open, mouseX, mouseY,
+                            () -> Util.getPlatform().openUri(uri)));
+                }
             }
             default -> {}
         }

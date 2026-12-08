@@ -3,6 +3,8 @@ package top.gregtao.concerto.screen.modern.compat;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import org.joml.Matrix3x2fStack;
@@ -126,6 +128,11 @@ public final class UiGraphics {
         if (active && enabled) {
             this.fill(r.x() + 2, r.bottom() - 2, r.right() - 2, r.bottom(), UiTheme.ACCENT);
         }
+    }
+
+    /** Draws a player's skin face (with hat layer) as a size x size square. */
+    public void drawPlayerFace(PlayerInfo info, int x, int y, int size) {
+        PlayerFaceRenderer.draw(this.raw, info.getSkin(), x, y, size);
     }
 
     /**
